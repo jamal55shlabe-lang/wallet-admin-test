@@ -102,7 +102,7 @@
     <div class="grid4" id="topNav">
       <button class="btn nav-active" data-tab="game">🎰 اللعبة</button>
       <button class="btn" data-tab="wallet">💳 المحفظة</button>
-      <button class="btn" data-tab="agent">🤝 الوكيل</button>
+      <button class="btn" data-tab="agent" id="navAgent">🤝 الوكيل</button>
       <button class="btn" data-tab="admin" id="navAdmin">🛡️ الأدمن</button>
     </div>
 
@@ -211,7 +211,7 @@
         <b>إدارة الأعضاء</b>
         <div class="grid2" style="margin-top:6px;">
           <input class="inp" id="admTargetId" type="number" placeholder="ID العضو" style="margin:0;" />
-          <input class="inp" id="admNewAgentId" type="number" placeholder="معرف وكالة جديد" style="margin:0;" />
+          <input class="inp" id="admNewAgentId" type="number" placeholder="معرف وكالة جديد (222+)" style="margin:0;" />
         </div>
         <div class="grid3" style="margin-top:8px;">
           <button class="btn btn-gold" onclick="adminAction('mod')">مراقب</button>
@@ -233,16 +233,16 @@
     {i:"🍒",n:"CHERRY",m:5},{i:"🍊",n:"ORANGE",m:6},{i:"🍇",n:"GRAPE",m:7},
     {i:"🔔",n:"BELL",m:10},{i:"1",n:"1BAR",m:12},{i:"2",n:"2BAR",m:15},{i:"7",n:"777",m:70}
   ];
-  let cfg = JSON.parse(localStorage.getItem("slots_cfg_v4") || "null") || { appPct:70, playerPct:30, winPct:30, superMin:50000, agentBonus:10, balancePool:true };
-  let pool = JSON.parse(localStorage.getItem("slots_pool_v4") || "null") || { total:0, appShare:0, rewardPool:0 };
-  let accounts = JSON.parse(localStorage.getItem("slots_accounts_v4") || "null") || [
+  let cfg = JSON.parse(localStorage.getItem("slots_cfg_v5") || "null") || { appPct:70, playerPct:30, winPct:30, superMin:50000, agentBonus:10, balancePool:true };
+  let pool = JSON.parse(localStorage.getItem("slots_pool_v5") || "null") || { total:0, appShare:0, rewardPool:0 };
+  let accounts = JSON.parse(localStorage.getItem("slots_accounts_v5") || "null") || [
     {id:100,name:"مدير النظام",email:"admin@local",role:"أدمن",pass:"88192100",coins:Infinity,dia:0,banned:false,mod:true,unlimited:true},
     {id:10001,name:"لاعب 10001",email:"player10001@gmail.com",role:"مستخدم",pass:"123456",coins:0,dia:0,banned:false,mod:false},
     {id:10002,name:"لاعب 10002",email:"player10002@gmail.com",role:"مستخدم",pass:"123456",coins:0,dia:0,banned:false,mod:false},
     {id:222,name:"وكيل شحن 222",email:"agent222@gmail.com",role:"وكيل شحن",pass:"123456",coins:0,dia:0,banned:false,mod:false}
   ];
-  let logs = JSON.parse(localStorage.getItem("slots_logs_v4") || "[]");
-  let cur = null, bet = 1000, payMethod = "USDT", todayWin = 0, autoTimer = null, audioCtx = null, avatarData = "";
+  let logs = JSON.parse(localStorage.getItem("slots_logs_v5") || "[]");
+  let cur = null, bet = 3000, payMethod = "USDT", todayWin = 0, autoTimer = null, audioCtx = null, avatarData = "";
 
   function playSound(type){
     try{
@@ -261,14 +261,15 @@
     }catch(_){}
   }
   function saveAll(){
-    localStorage.setItem("slots_cfg_v4",JSON.stringify(cfg));
-    localStorage.setItem("slots_pool_v4",JSON.stringify(pool));
-    localStorage.setItem("slots_accounts_v4",JSON.stringify(accounts.map(a=>({...a, coins: a.unlimited ? "INF" : a.coins}))));
-    localStorage.setItem("slots_logs_v4",JSON.stringify(logs));
+    localStorage.setItem("slots_cfg_v5",JSON.stringify(cfg));
+    localStorage.setItem("slots_pool_v5",JSON.stringify(pool));
+    localStorage.setItem("slots_accounts_v5",JSON.stringify(accounts.map(a=>({...a, coins: a.unlimited ? "INF" : a.coins}))));
+    localStorage.setItem("slots_logs_v5",JSON.stringify(logs));
   }
   accounts = accounts.map(a=>({...a, coins: a.coins === "INF" ? Infinity : Number(a.coins || 0)}));
 
   function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.style.display="block"; clearTimeout(t._t); t._t=setTimeout(()=>t.style.display="none",3500); }
+  function isAgentOrAdmin(acc){ return acc && (acc.role === "وكيل شحن" || acc.role === "أدمن"); }
 
   document.getElementById("googleBtn").addEventListener("click", () => {
     const box = document.getElementById("googleRegCard");
@@ -318,7 +319,7 @@
   });
   const BET_TIERS = [3000, 5000, 10000, 25000, 50000, 100000, 200000, 5000000];
   let betIdx = 0;
-  let pileUpBox = Number(localStorage.getItem("slots_pileup_v4") || "0");
+  let pileUpBox = Number(localStorage.getItem("slots_pileup_v5") || "0");
 
   function openSession(acc){
     cur = acc;
@@ -326,6 +327,7 @@
     document.getElementById("authScreen").style.display="none";
     document.getElementById("mainScreen").style.display="block";
     document.getElementById("navAdmin").style.display = acc.role==="أدمن" ? "block" : "none";
+    document.getElementById("navAgent").style.display = isAgentOrAdmin(acc) ? "block" : "none";
     const av = document.getElementById("hdrAvatar");
     if(acc.avatar){ av.src = acc.avatar; av.style.display = "block"; } else { av.style.display = "none"; }
     selectTab("game");
@@ -334,6 +336,8 @@
   }
   function logout(){ stopAuto(); cur=null; document.getElementById("mainScreen").style.display="none"; document.getElementById("authScreen").style.display="block"; }
   function selectTab(t){
+    if(t === "admin" && cur?.role !== "أدمن") t = "game";
+    if(t === "agent" && !isAgentOrAdmin(cur)) t = "game";
     document.querySelectorAll("#topNav .btn").forEach(b=>b.classList.toggle("nav-active", b.dataset.tab===t));
     ["game","wallet","agent","admin"].forEach(k=>document.getElementById("tab-"+k).style.display = k===t ? "block" : "none");
     if(t==="admin") renderAdmin();
@@ -387,7 +391,7 @@
     }
     [["r1",a],["r2",b],["r3",c]].forEach(([id,s])=>document.getElementById(id).innerHTML=`${s.i}<small style="font-size:11px;">${s.n}</small>`);
     cur.dia += win; todayWin += win;
-    localStorage.setItem("slots_pileup_v4", String(pileUpBox));
+    localStorage.setItem("slots_pileup_v5", String(pileUpBox));
     if(win > 0){
       if(win >= Number(cfg.superMin || 50000)){ playSound("super"); showSuperBanner(cur.name, win); }
       else { playSound("win"); }
@@ -426,17 +430,20 @@
   }
 
   function agentSendCoins(){
+    if(!isAgentOrAdmin(cur)){
+      toast("غير مسموح: إرسال الكوينز متاح لوكلاء الشحن فقط.");
+      selectTab("game");
+      return;
+    }
     const tid = Number(document.getElementById("agTargetId").value);
     const amt = Number(document.getElementById("agCoins").value);
     const target = accounts.find(a=>a.id===tid);
-    if(!target || !amt){ toast("تحقق من البيانات."); return; }
+    if(!target || !amt || amt <= 0){ toast("تحقق من البيانات."); return; }
     if(!cur.unlimited && cur.coins < amt){ toast("رصيد الوكيل غير كافٍ."); return; }
     if(!cur.unlimited) cur.coins -= amt;
     target.coins += amt;
-    const bonus = Math.round(amt * (Number(cfg.agentBonus || 10) / 100));
-    if(!cur.unlimited) cur.coins += bonus;
-    logs.unshift(`وكيل ${cur.id} شحن ${amt.toLocaleString()} للاعب ${tid} (بونص ${bonus.toLocaleString()})`);
-    saveAll(); renderAll(); toast("تم الشحن وإضافة البونص");
+    logs.unshift(`وكيل ${cur.id} أرسل ${amt.toLocaleString()} كوينز للمستخدم ${tid} (بدون بونص للمستخدم)`);
+    saveAll(); renderAll(); toast(`تم إرسال ${amt.toLocaleString()} للمستخدم ${tid} بدون زيادة`);
   }
 
   function syncCfgInputs(){
@@ -476,9 +483,22 @@
     const acc = accounts.find(a=>a.id===tid);
     if(!acc){ toast("الحساب غير موجود."); return; }
     if(type==="mod") acc.mod = !acc.mod;
-    if(type==="agent"){ acc.role="وكيل شحن"; const nid=Number(document.getElementById("admNewAgentId").value); if(nid) acc.id=nid; }
+    if(type==="agent"){
+      const inputId = Number(document.getElementById("admNewAgentId").value);
+      const usedIds = new Set(accounts.map(x=>x.id));
+      let nextAgentId = inputId || 222;
+      if(acc.role !== "وكيل شحن"){
+        while(usedIds.has(nextAgentId) || nextAgentId === 100){
+          nextAgentId++;
+        }
+        acc.role = "وكيل شحن";
+        acc.id = nextAgentId;
+        if(cur && cur === acc) document.getElementById("userIdLbl").textContent = "ID: " + acc.id;
+      }
+      toast(`تمت الترقية إلى وكيل شحن بمعرف حصري: ${acc.id}`);
+    }
     if(type==="ban") acc.banned = !acc.banned;
-    saveAll(); renderAdmin(); toast("تم التحديث");
+    saveAll(); renderAll(); renderAdmin();
   }
   function renderAdmin(){
     document.getElementById("adminMembers").innerHTML = accounts.map(a=>{
@@ -496,6 +516,8 @@
   }
   function renderAll(){
     if(!cur) return;
+    document.getElementById("navAdmin").style.display = cur.role==="أدمن" ? "block" : "none";
+    document.getElementById("navAgent").style.display = isAgentOrAdmin(cur) ? "block" : "none";
     document.getElementById("betLbl").textContent = bet.toLocaleString();
     document.getElementById("pileUpLbl").textContent = pileUpBox.toLocaleString() + " 💎";
     document.getElementById("userEmail").textContent = cur.email;
@@ -510,7 +532,7 @@
     document.getElementById("todayWin").textContent = todayWin.toLocaleString();
     document.getElementById("todayUsd").textContent = ((todayWin / 40000) * (Number(cfg.playerPct || 30) / 30)).toFixed(2) + "$";
     document.getElementById("agBonusLbl").textContent = (cfg.agentBonus || 10) + "%";
-    const ag = accounts.find(a=>a.id===222);
+    const ag = accounts.find(a=>a.role==="وكيل شحن");
     document.getElementById("agentPool").textContent = ag ? (ag.unlimited ? "∞ مفتوح" : ag.coins.toLocaleString()) : "0";
     document.getElementById("poolLbl").textContent = pool.total.toLocaleString();
     document.getElementById("appShareLbl").textContent = pool.appShare.toLocaleString();
