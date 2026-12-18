@@ -3,219 +3,332 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>المحفظة ولوحة الأدمن</title>
+  <title>SLOTS Bonus Pile Up — منصة متكاملة</title>
   <style>
-    :root {
-      --bg: #03130e;
-      --card: #08241c;
-      --card-active: #0c3328;
-      --border: #0e4a38;
-      --accent: #00d084;
-      --gold: #f5b942;
-      --text: #ffffff;
-      --muted: #8ab8a8;
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); direction: rtl; padding-bottom: 90px; }
-    .topbar { padding: 16px; text-align: center; font-size: 18px; font-weight: bold; border-bottom: 1px solid #0b2e23; }
-    .wrap { max-width: 480px; margin: auto; padding: 12px 14px; }
-    .switch-views { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
-    .view-btn { padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-weight: bold; cursor: pointer; }
-    .view-btn.active { background: var(--card-active); color: var(--accent); border-color: var(--accent); }
-    .balance-card { background: linear-gradient(135deg, #009960, #063d2c); border: 1px solid var(--accent); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
-    .balance-card .diamonds { font-size: 22px; font-weight: bold; color: #aef7da; margin-top: 6px; }
-    .balance-card .usd { font-size: 15px; color: #00ff9d; margin-top: 4px; font-weight: 600; }
-    .sec-title { font-size: 14px; font-weight: bold; margin: 14px 0 8px; }
-    .purpose-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .purpose-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 6px; text-align: center; cursor: pointer; font-size: 12px; color: var(--muted); }
-    .purpose-item.active { border-color: var(--accent); background: var(--card-active); color: #fff; }
-    .purpose-item span { display: block; font-size: 22px; margin-bottom: 5px; }
-    .box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-top: 10px; }
-    .input { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px; color: #fff; margin-top: 8px; }
-    .btn-sm { background: var(--accent); color: #032117; border: none; border-radius: 18px; padding: 7px 14px; font-weight: bold; cursor: pointer; }
-    .btn-gold { background: var(--gold); color: #1b1400; border: none; border-radius: 16px; padding: 6px 12px; font-size: 12px; font-weight: bold; cursor: pointer; }
-    .amounts-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .amt-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 6px; text-align: center; cursor: pointer; }
-    .amt-card.active { border-color: var(--accent); background: var(--card-active); }
-    .amt-card .d { font-size: 12px; font-weight: bold; color: #8ff0ca; }
-    .amt-card .u { font-size: 12px; font-weight: bold; color: var(--accent); margin-top: 5px; }
-    .footer { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg); border-top: 1px solid #0b2e23; padding: 12px 14px; }
-    .confirm { width: 100%; max-width: 480px; margin: auto; display: block; padding: 13px; border-radius: 28px; border: none; font-size: 15px; font-weight: bold; background: var(--accent); color: #032117; cursor: pointer; }
-    .confirm:disabled { background: #cfcfcf; color: #666; cursor: not-allowed; }
-    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-    .stat { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
-    .stat .lbl { font-size: 12px; color: var(--muted); }
-    .stat .val { font-size: 20px; font-weight: bold; color: var(--accent); margin-top: 6px; }
-    .search { display: flex; gap: 8px; margin-bottom: 10px; }
-    .member { display: flex; justify-content: space-between; align-items: center; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 8px; }
-    .status { font-size: 12px; color: var(--muted); margin-top: 10px; text-align: center; }
+    :root { --bg:#070913; --panel:#121629; --panel2:#1b213d; --line:#2c355e; --gold:#f5b942; --green:#00c878; --purple:#6c47ff; --cyan:#00b8d9; --txt:#fff; --mut:#9aa5c4; }
+    * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
+    body { margin:0; background:radial-gradient(circle at top,#171d38,#070913 65%); color:var(--txt); direction:rtl; padding-bottom:32px; }
+    .app { max-width:480px; margin:10px auto; background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:14px; box-shadow:0 16px 40px rgba(0,0,0,.45); }
+    .hdr { display:flex; justify-content:space-between; align-items:center; gap:8px; background:linear-gradient(135deg,#1d2447,#121629); border:1px solid var(--line); border-radius:14px; padding:10px 12px; margin-bottom:10px; }
+    .tag { background:var(--gold); color:#151105; font-weight:800; font-size:11px; padding:3px 9px; border-radius:999px; }
+    .btn { width:100%; border:none; border-radius:12px; padding:10px 12px; font-weight:700; cursor:pointer; color:#fff; background:var(--panel2); border:1px solid var(--line); }
+    .btn-gold { background:linear-gradient(135deg,#ffd166,#e09f1f); color:#171204; border:none; }
+    .btn-green { background:linear-gradient(135deg,#00e089,#009e60); color:#041b11; border:none; }
+    .btn-red { background:#8f1d2c; border-color:#c93b4e; }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+    .grid4 { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+    .inp { width:100%; background:#0a0d1a; border:1px solid var(--line); border-radius:10px; padding:10px; color:#fff; margin-top:6px; }
+    .card { background:var(--panel2); border:1px solid var(--line); border-radius:14px; padding:12px; margin-top:10px; }
+    .bal-c { background:linear-gradient(135deg,#00b36b,#065c3b); border-radius:14px; padding:12px; }
+    .bal-d { background:linear-gradient(135deg,#6f42ff,#3f1fa8); border-radius:14px; padding:12px; }
+    .reels { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; background:#0b0f1f; border:2px solid var(--gold); border-radius:14px; padding:12px; margin:10px 0; }
+    .reel { background:#f4f7ff; color:#111; border-radius:12px; height:84px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:900; font-size:20px; }
+    .pay { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; font-size:11px; margin-top:8px; }
+    .pay div { background:#0c1021; border:1px solid var(--line); border-radius:8px; padding:6px; display:flex; justify-content:space-between; }
+    .mut { color:var(--mut); font-size:12px; line-height:1.6; }
+    .toast { background:#083b28; border:1px solid var(--green); color:#a8ffdc; border-radius:12px; padding:9px 12px; font-size:12px; margin-bottom:8px; display:none; }
+    .nav-active { outline:2px solid var(--gold); }
+    .row { display:flex; justify-content:space-between; align-items:center; gap:8px; background:#0d1124; border:1px solid var(--line); border-radius:11px; padding:9px; margin-top:7px; font-size:12px; }
   </style>
 </head>
 <body>
-  <div class="topbar" id="topTitle">المحفظة — سحب وتحويل</div>
-  <div class="wrap">
-    <div class="switch-views">
-      <button class="view-btn active" id="btnWalletView">محفظة المستخدم</button>
-      <button class="view-btn" id="btnAdminView">لوحة الأدمن (الأعضاء)</button>
+<div class="app">
+  <div class="toast" id="toast"></div>
+
+  <div id="authScreen">
+    <div class="hdr">
+      <div><b style="color:var(--gold);font-size:18px;">SLOTS</b> <span class="mut">Bonus Pile Up</span></div>
+      <span class="tag">نسخة اختبار</span>
     </div>
-    <div id="walletView">
-      <div class="balance-card">
-        <div style="font-size:14px;opacity:.9;">رصيد الماس الحالي (حساب 111)</div>
-        <div class="diamonds" id="balDiamonds">0.00 💎</div>
-        <div class="usd" id="balUsd">0.00 $</div>
-      </div>
-      <div class="sec-title">تحديد الغرض</div>
-      <div class="purpose-grid">
-        <div class="purpose-item active" data-p="withdraw"><span>💎</span>سحب الماس</div>
-        <div class="purpose-item" data-p="exchange"><span>🪙</span>استبدال الكونزات</div>
-        <div class="purpose-item" data-p="agent"><span>💰</span>تحويل لوكيل الشحن</div>
-      </div>
-      <div id="personalBox" class="box" style="display:flex;justify-content:space-between;align-items:center;">
-        <div>
-          <div style="font-weight:bold;">سحب شخصي</div>
-          <div id="walletInfo" style="font-size:12px;color:#8ab8a8;margin-top:3px;">(فارغ، يرجى الإعداد أولاً)</div>
-        </div>
-        <button class="btn-sm" id="setWalletBtn">تعيين</button>
-      </div>
-      <div id="agentBox" class="box" style="display:none;">
-        <div style="font-weight:bold;">ايدي وكيل الشحن</div>
-        <input id="agentId" class="input" type="number" placeholder="أدخل ايدي وكيل الشحن (مثال: 111)" />
-      </div>
-      <div class="sec-title">تحديد مبلغ السحب</div>
-      <div class="amounts-grid" id="packsGrid"></div>
-      <div class="status" id="walletStatus"></div>
+    <button class="btn" style="background:#fff;color:#111;" id="googleBtn">🌐 تسجيل الدخول عبر Google</button>
+    <div class="grid2" style="margin-top:8px;">
+      <button class="btn" onclick="quickFill(100,'88192100')">🔑 أدمن 100<br><span class="mut">88192100</span></button>
+      <button class="btn" onclick="quickFill(10000,'88192100')">👑 حساب 10000<br><span class="mut">88192100</span></button>
+      <button class="btn" onclick="quickFill(10001,'123456')">🎮 لاعب 10001<br><span class="mut">123456</span></button>
+      <button class="btn" onclick="quickFill(222,'123456')">🤝 وكيل 222<br><span class="mut">123456</span></button>
     </div>
-    <div id="adminView" style="display:none;">
-      <div class="stats">
-        <div class="stat"><div class="lbl">مضيفين الوكالة</div><div class="val" id="mCount">0</div></div>
-        <div class="stat"><div class="lbl">النشطون (برصيد)</div><div class="val" id="mActive">0</div></div>
-      </div>
-      <div class="search">
-        <input id="searchQ" class="input" style="margin-top:0;" placeholder="بحث بالـ ID أو الاسم" />
-        <button class="btn-sm" id="searchBtn">بحث</button>
-      </div>
-      <div id="membersBox">جاري التحميل...</div>
+    <div class="card">
+      <label class="mut">البريد الإلكتروني (Google / تجريبي)</label>
+      <input class="inp" id="emailInp" placeholder="test.player10002@gmail.com" />
+      <label class="mut" style="display:block;margin-top:8px;">معرف الحساب (ID)</label>
+      <input class="inp" id="idInp" type="number" placeholder="مثال: 100 أو 10001 أو 222" />
+      <label class="mut" style="display:block;margin-top:8px;">كلمة السر</label>
+      <input class="inp" id="passInp" type="password" placeholder="أدخل كلمة السر" />
+      <button class="btn btn-gold" style="margin-top:10px;" id="loginBtn">دخول</button>
+      <div class="mut" id="authErr" style="color:#ff8b9a;margin-top:6px;"></div>
     </div>
   </div>
-  <div class="footer" id="walletFooter">
-    <button class="confirm" id="confirmBtn" disabled>تأكيد السحب</button>
-  </div>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script>
-    const SUPABASE_URL = "https://plqvpnhutcfpzoksdyc.supabase.co";
-    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_kC-prMFqy4wLSOEZPIPCgQ_O00N8uLH";
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  <div id="mainScreen" style="display:none;">
+    <div class="hdr">
+      <div>
+        <div id="userEmail" class="mut"></div>
+        <div><span class="tag" id="userRole">لاعب</span> <b id="userIdLbl">ID: -</b></div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn" style="padding:6px 10px;width:auto;" onclick="switchAcct()">تبديل</button>
+        <button class="btn btn-red" style="padding:6px 10px;width:auto;" onclick="logout()">خروج</button>
+      </div>
+    </div>
 
-    const PACKS = [
-      { d: 400000, u: "10.00" }, { d: 800000, u: "20.00" }, { d: 1200000, u: "30.00" },
-      { d: 2000000, u: "50.00" }, { d: 4000000, u: "100.00" }, { d: 8000000, u: "200.00" },
-      { d: 20000000, u: "500.00" }, { d: 40000000, u: "1000.00" }
-    ];
+    <div class="grid4" id="topNav">
+      <button class="btn nav-active" data-tab="game">🎰 اللعبة</button>
+      <button class="btn" data-tab="wallet">💳 شحن/سحب</button>
+      <button class="btn" data-tab="agent">🤝 الوكيل</button>
+      <button class="btn" data-tab="admin" id="navAdmin">🛡️ الأدمن</button>
+    </div>
+    <div class="grid2" style="margin-top:6px;">
+      <button class="btn" data-tab="policies">📜 السياسات</button>
+      <a class="btn btn-green" style="text-align:center;text-decoration:none;" target="_blank" href="https://wa.me/963954776295">واتساب جمال كارد</a>
+    </div>
 
-    let purpose = "withdraw", pack = null, members = [];
-    let savedMethod = localStorage.getItem("user_withdraw_method") || "";
-    if (savedMethod) document.getElementById("walletInfo").textContent = savedMethod;
+    <div class="grid2" style="margin-top:10px;">
+      <div class="bal-d"><div class="mut" style="color:#e6dcff;">رصيد الألماس (أرباح)</div><div style="font-size:20px;font-weight:900;" id="diaBal">0</div></div>
+      <div class="bal-c"><div class="mut" style="color:#d6ffec;">رصيد الكوينز (رهان)</div><div style="font-size:20px;font-weight:900;" id="coinBal">0</div></div>
+    </div>
 
-    const btnWalletView = document.getElementById("btnWalletView");
-    const btnAdminView = document.getElementById("btnAdminView");
-    btnWalletView.onclick = () => {
-      btnWalletView.classList.add("active"); btnAdminView.classList.remove("active");
-      document.getElementById("walletView").style.display = "block";
-      document.getElementById("adminView").style.display = "none";
-      document.getElementById("walletFooter").style.display = "block";
-      document.getElementById("topTitle").textContent = "المحفظة — سحب وتحويل";
-    };
-    btnAdminView.onclick = () => {
-      btnAdminView.classList.add("active"); btnWalletView.classList.remove("active");
-      document.getElementById("walletView").style.display = "none";
-      document.getElementById("adminView").style.display = "block";
-      document.getElementById("walletFooter").style.display = "none";
-      document.getElementById("topTitle").textContent = "لوحة الأدمن — بيانات الأعضاء";
-      loadMembers();
-    };
+    <div id="tab-game" class="card">
+      <div class="row" style="margin-top:0;">
+        <span>⚡ الفائز: <b>اللاعب 10015 فجّر سوبر بكوين</b></span>
+        <span class="tag">Bonus Pile Up!</span>
+      </div>
+      <div class="pay">
+        <div><span>777</span><b>x70</b></div><div><span>3BAR</span><b>x20</b></div><div><span>2BAR</span><b>x15</b></div>
+        <div><span>1BAR</span><b>x12</b></div><div><span>BELL</span><b>x10</b></div><div><span>GRAPE</span><b>x7</b></div>
+        <div><span>ORANGE</span><b>x6</b></div><div><span>CHERRY</span><b>x5</b></div><div><span>ANY BAR</span><b>x4.5</b></div>
+      </div>
+      <div class="reels">
+        <div class="reel" id="r1">🍒<small style="font-size:11px;">CHERRY</small></div>
+        <div class="reel" id="r2">🔔<small style="font-size:11px;">BELL</small></div>
+        <div class="reel" id="r3">7<small style="font-size:11px;">777</small></div>
+      </div>
+      <div class="mut" id="gameMsg" style="text-align:center;color:var(--gold);">اختر قيمة الرهان واضغط دوران</div>
+      <div class="grid3" style="margin-top:8px;">
+        <button class="btn" onclick="changeBet(-1000)">-</button>
+        <div class="btn" style="cursor:default;">رهان: <b id="betLbl">1,000</b></div>
+        <button class="btn" onclick="changeBet(1000)">+</button>
+      </div>
+      <div class="grid2" style="margin-top:8px;">
+        <button class="btn btn-green" id="spinBtn" onclick="spin()">دوران</button>
+        <button class="btn btn-gold" id="autoBtn" onclick="toggleAuto()">دوران تلقائي: إيقاف</button>
+      </div>
+      <div class="mut" style="margin-top:8px;">أرباح اليوم: <b id="todayWin">0</b> 💎</div>
+    </div>
 
-    document.querySelectorAll(".purpose-item").forEach(el => {
-      el.onclick = () => {
-        document.querySelectorAll(".purpose-item").forEach(x => x.classList.remove("active"));
-        el.classList.add("active");
-        purpose = el.dataset.p;
-        document.getElementById("personalBox").style.display = purpose === "agent" ? "none" : "flex";
-        document.getElementById("agentBox").style.display = purpose === "agent" ? "block" : "none";
-        checkConfirm();
-      };
-    });
-
-    const packsGrid = document.getElementById("packsGrid");
-    packsGrid.innerHTML = PACKS.map((p, i) => `
-      <div class="amt-card" data-i="${i}"><div class="d">${p.d} 💎</div><div class="u">${p.u} $</div></div>
-    `).join("");
-    packsGrid.querySelectorAll(".amt-card").forEach(c => {
-      c.onclick = () => {
-        packsGrid.querySelectorAll(".amt-card").forEach(x => x.classList.remove("active"));
-        c.classList.add("active");
-        pack = PACKS[c.dataset.i];
-        checkConfirm();
-      };
-    });
-    document.getElementById("agentId").oninput = checkConfirm;
-    function checkConfirm() {
-      const agentOk = purpose !== "agent" || document.getElementById("agentId").value.trim().length > 0;
-      document.getElementById("confirmBtn").disabled = !(pack && agentOk);
-    }
-
-    document.getElementById("setWalletBtn").onclick = () => {
-      const v = prompt("أدخل وسيلة السحب (مثال: شام كاش / USDT):", savedMethod);
-      if (v) { savedMethod = v.trim(); localStorage.setItem("user_withdraw_method", savedMethod); document.getElementById("walletInfo").textContent = savedMethod; }
-    };
-
-    document.getElementById("confirmBtn").onclick = () => {
-      const aid = document.getElementById("agentId").value.trim();
-      const msg = purpose === "agent"
-        ? `تم تجهيز طلب تحويل ${pack.d} 💎 (${pack.u}$) إلى الوكيل ID: ${aid}`
-        : `تم تجهيز طلب ${purpose === "exchange" ? "استبدال" : "سحب"} ${pack.d} 💎 (${pack.u}$) عبر: ${savedMethod || "غير محدد"}`;
-      document.getElementById("walletStatus").textContent = msg;
-      alert(msg);
-    };
-
-    async function loadBalance() {
-      const { data, error } = await sb.from("users").select("coins_balance").eq("id", 111).maybeSingle();
-      if (error) { document.getElementById("walletStatus").textContent = "تعذر قراءة الرصيد: " + error.message; return; }
-      const bal = Number(data?.coins_balance || 0);
-      document.getElementById("balDiamonds").textContent = bal.toLocaleString() + " 💎";
-      document.getElementById("balUsd").textContent = (bal / 40000).toFixed(2) + " $";
-    }
-
-    async function loadMembers() {
-      const box = document.getElementById("membersBox");
-      const { data, error } = await sb.from("users").select("id, display_name, role, coins_balance").order("id", { ascending: true });
-      if (error) { box.innerHTML = `<div style="color:#ff8a8a;">خطأ: ${error.message}</div>`; return; }
-      members = data || [];
-      document.getElementById("mCount").textContent = members.length;
-      document.getElementById("mActive").textContent = members.filter(m => Number(m.coins_balance) > 0).length;
-      renderMembers(members);
-    }
-
-    function renderMembers(rows) {
-      const box = document.getElementById("membersBox");
-      if (!rows.length) { box.innerHTML = "<div class='status'>لا توجد نتائج</div>"; return; }
-      box.innerHTML = rows.map(u => `
-        <div class="member">
-          <div>
-            <div style="font-weight:bold;color:#00e699;">${u.display_name || "مستخدم"}</div>
-            <div style="font-size:12px;color:#8ab8a8;">ID: ${u.id} | ${u.role}</div>
-            <div style="font-size:12px;color:#aef7da;">الرصيد: ${Number(u.coins_balance || 0).toLocaleString()} 💎</div>
-          </div>
-          <button class="btn-gold" onclick="alert('إدارة العضو ID: ${u.id}')">إدارة</button>
+    <div id="tab-wallet" class="card" style="display:none;">
+      <div class="grid3">
+        <button class="btn btn-gold" onclick="setWMode('charge')">الشحن</button>
+        <button class="btn" onclick="setWMode('withdraw')">سحب / تحويل</button>
+        <button class="btn" onclick="setWMode('logs')">السجل</button>
+      </div>
+      <div id="wChargeBox" style="margin-top:10px;">
+        <div class="mut" style="background:#2b1919;border:1px solid #7d3636;padding:9px;border-radius:10px;">
+          لا يمكن للمستخدم العادي شحن الكوينز بنفسه مباشرة. أرسل طلب شحن عبر شام كاش أو USDT ليتم اعتماده من الإدارة أو وكيل الشحن (0% بونص للمستخدم العادي).
         </div>
-      `).join("");
-    }
+        <div class="grid2" style="margin-top:8px;">
+          <button class="btn" style="background:#0099b8;" id="mUSDT" onclick="pickPay('USDT')">USDT</button>
+          <button class="btn" id="mSham" onclick="pickPay('شام كاش')">شام كاش</button>
+        </div>
+        <input class="inp" id="reqId" type="number" placeholder="ايدي الحساب (مثال: 10003)" />
+        <input class="inp" id="reqCoins" type="number" placeholder="عدد الكوينز المطلوب شحنها" />
+        <input class="inp" id="reqRef" placeholder="رقم الإشعار / ملاحظة التحويل" />
+        <button class="btn btn-green" style="margin-top:8px;" onclick="sendChargeReq()">إرسال طلب الشحن</button>
+      </div>
+      <div id="wWithdrawBox" style="display:none;margin-top:10px;">
+        <input class="inp" id="wdMethod" placeholder="وسيلة السحب (شام كاش / USDT / ID وكيل)" />
+        <input class="inp" id="wdAmt" type="number" placeholder="كمية الألماس للسحب (مثال: 400000)" />
+        <button class="btn btn-gold" style="margin-top:8px;" onclick="sendWithdrawReq()">تأكيد طلب السحب</button>
+      </div>
+      <div id="wLogsBox" style="display:none;margin-top:10px;"></div>
+    </div>
 
-    document.getElementById("searchBtn").onclick = () => {
-      const q = document.getElementById("searchQ").value.trim().toLowerCase();
-      renderMembers(members.filter(m => String(m.id).includes(q) || (m.display_name || "").toLowerCase().includes(q)));
-    };
+    <div id="tab-agent" class="card" style="display:none;">
+      <b>🤝 لوحة وكيل الشحن</b>
+      <div class="grid2" style="margin-top:8px;">
+        <div class="card" style="margin:0;"><div class="mut">بونص الوكالة</div><b style="color:var(--green);">10%</b></div>
+        <div class="card" style="margin:0;"><div class="mut">رصيد الشحن المتاح</div><b id="agentPool">20,000,000</b></div>
+      </div>
+      <input class="inp" id="agTargetId" type="number" placeholder="معرف حساب اللاعب (مثال: 10001)" />
+      <input class="inp" id="agCoins" type="number" placeholder="كمية الكوينز للإرسال (مثال: 20000)" />
+      <button class="btn btn-green" style="margin-top:8px;" onclick="agentSendCoins()">⚡ إرسال الكوينز للحساب الآن</button>
+    </div>
 
-    loadBalance();
-  </script>
+    <div id="tab-admin" class="card" style="display:none;">
+      <b>🛡️ لوحة تحكم الأدمن</b>
+      <div class="grid2" style="margin-top:8px;">
+        <input class="inp" id="admTargetId" type="number" placeholder="ID العضو (مثال: 2221)" style="margin:0;" />
+        <input class="inp" id="admNewAgentId" type="number" placeholder="معرف وكالة جديد (222+)" style="margin:0;" />
+      </div>
+      <div class="grid3" style="margin-top:8px;">
+        <button class="btn btn-gold" onclick="adminAction('mod')">تبديل مراقب</button>
+        <button class="btn btn-green" onclick="adminAction('agent')">ترقية وكيل</button>
+        <button class="btn btn-red" onclick="adminAction('ban')">حظر / فك</button>
+      </div>
+      <div id="adminMembers" style="margin-top:8px;"></div>
+    </div>
+
+    <div id="tab-policies" class="card" style="display:none;">
+      <b>📜 سياسة المستخدمين واللعب والاتفاقات</b>
+      <div class="mut" style="margin-top:8px;">
+        • <b>سياسة اللعب:</b> الرهان يتم بالكوينز والأرباح تُحسب بالألماس وفق جدول المضاعفات. يُمنع التلاعب أو استغلال الثغرات، وتُراجع العمليات المشبوهة.<br/>
+        • <b>سياسة المستخدمين:</b> لكل حساب ID مستقل، وحساب الأدمن (100 / 88192100) مخصص للاختبار فقط على النسخة العامة.<br/>
+        • <b>الشحن والسحب:</b> لا يوجد شحن مباشر للمستخدم العادي؛ الطلبات تمر عبر الوكيل أو الإدارة.<br/>
+        • <b>معرض ومفروشات شام:</b> تثبيت الطلبات بدفعة أولى <b>80%</b> والباقي <b>20%</b> عند التسليم، بدون سندات أمانة أو بصمة.<br/>
+        • <b>جمال كارد:</b> واتساب معتمد <b>00963954776295</b>.
+      </div>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = "https://plqvpnhutcfpzoksdyc.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_kC-prMFqy4wLSOEZPIPCgQ_O00N8uLH";
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+  const SYMS = [
+    {i:"🍒",n:"CHERRY",m:5},{i:"🍊",n:"ORANGE",m:6},{i:"🍇",n:"GRAPE",m:7},
+    {i:"🔔",n:"BELL",m:10},{i:"1",n:"1BAR",m:12},{i:"2",n:"2BAR",m:15},{i:"7",n:"777",m:70}
+  ];
+  let accounts = JSON.parse(localStorage.getItem("slots_accounts") || "null") || [
+    {id:100,name:"مدير النظام",email:"admin100@slots.local",role:"أدمن",pass:"88192100",coins:5000000,dia:100000,banned:false,mod:true},
+    {id:10000,name:"إدارة 10000",email:"admin10000@slots.local",role:"أدمن",pass:"88192100",coins:20000000,dia:50000,banned:false,mod:true},
+    {id:10001,name:"لاعب 10001",email:"player10001@gmail.com",role:"لاعب",pass:"123456",coins:1200000,dia:0,banned:false,mod:false},
+    {id:222,name:"وكيل شحن 222",email:"agent222@gmail.com",role:"وكيل شحن",pass:"123456",coins:20000000,dia:0,banned:false,mod:false},
+    {id:2221,name:"سامر سوريا",email:"samer@slots.local",role:"وكيل شحن",pass:"123456",coins:20000000,dia:0,banned:false,mod:false}
+  ];
+  let logs = JSON.parse(localStorage.getItem("slots_logs") || "[]");
+  let cur = null, bet = 1000, payMethod = "USDT", todayWin = 0, autoTimer = null;
+
+  function saveState(){ localStorage.setItem("slots_accounts",JSON.stringify(accounts)); localStorage.setItem("slots_logs",JSON.stringify(logs)); }
+  function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.style.display="block"; clearTimeout(t._tm); t._tm=setTimeout(()=>t.style.display="none",3500); }
+  function quickFill(id,pass){ document.getElementById("idInp").value=id; document.getElementById("passInp").value=pass; }
+
+  document.getElementById("googleBtn").onclick = () => {
+    const mail = (document.getElementById("emailInp").value || "google.user@gmail.com").trim();
+    let acc = accounts.find(a=>a.email===mail);
+    if(!acc){ acc={id:Date.now()%90000+10000,name:mail.split("@")[0],email:mail,role:"لاعب",pass:"",coins:0,dia:0,banned:false,mod:false}; accounts.push(acc); saveState(); }
+    openSession(acc);
+  };
+
+  document.getElementById("loginBtn").onclick = () => {
+    const id = Number(document.getElementById("idInp").value);
+    const pass = document.getElementById("passInp").value.trim();
+    const mail = document.getElementById("emailInp").value.trim();
+    const err = document.getElementById("authErr");
+    if(!id){ err.textContent="أدخل معرف الحساب (ID)."; return; }
+    let acc = accounts.find(a=>a.id===id);
+    if((id===100 || id===10000) && pass!=="88192100"){ err.textContent="كلمة سر الأدمن غير صحيحة (88192100)."; return; }
+    if(!acc){ acc={id,name:"حساب "+id,email:mail||`u${id}@slots.local`,role:"لاعب",pass,coins:0,dia:0,banned:false,mod:false}; accounts.push(acc); saveState(); }
+    if(acc.banned){ err.textContent="هذا الحساب محظور."; return; }
+    err.textContent=""; openSession(acc);
+  };
+  async function openSession(acc){
+    cur = acc;
+    document.getElementById("authScreen").style.display="none";
+    document.getElementById("mainScreen").style.display="block";
+    document.getElementById("navAdmin").style.display = acc.role==="أدمن" ? "block" : "none";
+    await syncSupabaseBalance();
+    renderAll();
+  }
+  async function syncSupabaseBalance(){
+    try{
+      const { data } = await sb.from("users").select("coins_balance").eq("id", cur.id).maybeSingle();
+      if(data && typeof data.coins_balance === "number" && data.coins_balance > 0) cur.coins = data.coins_balance;
+    }catch(_){}
+  }
+  function logout(){ stopAuto(); cur=null; document.getElementById("mainScreen").style.display="none"; document.getElementById("authScreen").style.display="block"; }
+  function switchAcct(){ logout(); }
+
+  document.querySelectorAll("#topNav .btn").forEach(b=>b.onclick=()=>{
+    document.querySelectorAll("#topNav .btn").forEach(x=>x.classList.remove("nav-active"));
+    b.classList.add("nav-active");
+    ["game","wallet","agent","admin","policies"].forEach(t=>document.getElementById("tab-"+t).style.display = t===b.dataset.tab ? "block" : "none");
+    if(b.dataset.tab==="admin") renderAdmin();
+    if(b.dataset.tab==="wallet") renderLogs();
+  });
+
+  function changeBet(d){ bet = Math.max(1000, bet + d); document.getElementById("betLbl").textContent = bet.toLocaleString(); }
+  function spin(){
+    if(!cur || cur.banned) return;
+    if(cur.coins < bet){ document.getElementById("gameMsg").textContent="رصيد الكوينز غير كافٍ للرهان! اشحن أو اطلب من الوكيل."; stopAuto(); return; }
+    cur.coins -= bet;
+    const a=SYMS[Math.floor(Math.random()*SYMS.length)], b=SYMS[Math.floor(Math.random()*SYMS.length)], c=SYMS[Math.floor(Math.random()*SYMS.length)];
+    [["r1",a],["r2",b],["r3",c]].forEach(([id,s])=>document.getElementById(id).innerHTML=`${s.i}<small style="font-size:11px;">${s.n}</small>`);
+    let win = 0;
+    if(a.n===b.n && b.n===c.n) win = bet * a.m;
+    else if(a.n===b.n || b.n===c.n) win = Math.floor(bet * 0.5);
+    cur.dia += win; todayWin += win;
+    logs.unshift(`دوران: رهان ${bet.toLocaleString()} ← ربح ${win.toLocaleString()} 💎`);
+    saveState(); renderAll();
+    document.getElementById("gameMsg").textContent = win ? `مبروك! فوز +${win.toLocaleString()} 💎` : "حظاً أوفر في الدورة القادمة";
+  }
+  function toggleAuto(){ autoTimer ? stopAuto() : (autoTimer=setInterval(spin,1100), document.getElementById("autoBtn").textContent="دوران تلقائي: تشغيل"); }
+  function stopAuto(){ clearInterval(autoTimer); autoTimer=null; document.getElementById("autoBtn").textContent="دوران تلقائي: إيقاف"; }
+
+  function setWMode(m){
+    document.getElementById("wChargeBox").style.display = m==="charge"?"block":"none";
+    document.getElementById("wWithdrawBox").style.display = m==="withdraw"?"block":"none";
+    document.getElementById("wLogsBox").style.display = m==="logs"?"block":"none";
+    if(m==="logs") renderLogs();
+  }
+  function pickPay(p){ payMethod=p; toast("تم اختيار "+p); }
+  function sendChargeReq(){
+    const tid = document.getElementById("reqId").value || cur.id;
+    const coins = Number(document.getElementById("reqCoins").value || 0);
+    const ref = document.getElementById("reqRef").value || "بدون إشعار";
+    const msg = `تم إرسال طلب الشحن (${payMethod}) للايدي (${tid}) بقيمة ${coins.toLocaleString()} كوينز (${ref}).`;
+    logs.unshift(msg); saveState(); toast(msg); renderLogs();
+  }
+  function sendWithdrawReq(){
+    const amt = Number(document.getElementById("wdAmt").value || 0);
+    const m = document.getElementById("wdMethod").value || "غير محدد";
+    if(!amt || amt>cur.dia){ toast("رصيد الألماس غير كافٍ."); return; }
+    cur.dia -= amt;
+    const msg = `طلب سحب ${amt.toLocaleString()} 💎 عبر ${m}`;
+    logs.unshift(msg); saveState(); renderAll(); toast(msg);
+  }
+  function renderLogs(){
+    document.getElementById("wLogsBox").innerHTML = (logs.length?logs:["لا توجد سجلات بعد."]).slice(0,12).map(x=>`<div class="row">${x}</div>`).join("");
+  }
+
+  function agentSendCoins(){
+    const tid = Number(document.getElementById("agTargetId").value);
+    const amt = Number(document.getElementById("agCoins").value);
+    const target = accounts.find(a=>a.id===tid);
+    if(!target || !amt){ toast("تحقق من ID اللاعب وكمية الكوينز."); return; }
+    target.coins += amt;
+    const bonus = Math.floor(amt * 0.1);
+    cur.coins += bonus;
+    logs.unshift(`وكيل ${cur.id} شحن ${amt.toLocaleString()} للاعب ${tid} (بونص ${bonus.toLocaleString()})`);
+    saveState(); renderAll(); toast(`تم شحن ${tid} وبونصك ${bonus.toLocaleString()}`);
+  }
+
+  function adminAction(type){
+    const tid = Number(document.getElementById("admTargetId").value);
+    const acc = accounts.find(a=>a.id===tid);
+    if(!acc){ toast("لم يُعثر على الحساب."); return; }
+    if(type==="mod") acc.mod = !acc.mod;
+    if(type==="agent"){ acc.role="وكيل شحن"; const nid=Number(document.getElementById("admNewAgentId").value); if(nid) acc.id=nid; }
+    if(type==="ban") acc.banned = !acc.banned;
+    saveState(); renderAdmin(); toast("تم تحديث صلاحيات الحساب.");
+  }
+  function renderAdmin(){
+    document.getElementById("adminMembers").innerHTML = accounts.map(a=>`
+      <div class="row">
+        <div><b>${a.name}</b> <span class="mut">(ID: ${a.id} | ${a.role}${a.mod?" | مراقب":""})</span><br><span class="mut">${a.coins.toLocaleString()} كوينز | ${a.dia.toLocaleString()} 💎 | ${a.banned?"محظور":"نشط"}</span></div>
+        <button class="btn" style="width:auto;padding:5px 9px;" onclick="document.getElementById('admTargetId').value=${a.id}">تحديد</button>
+      </div>`).join("");
+  }
+  function renderAll(){
+    if(!cur) return;
+    document.getElementById("userEmail").textContent = cur.email;
+    document.getElementById("userRole").textContent = cur.role;
+    document.getElementById("userIdLbl").textContent = "ID: " + cur.id;
+    document.getElementById("diaBal").textContent = cur.dia.toLocaleString();
+    document.getElementById("coinBal").textContent = cur.coins.toLocaleString();
+    document.getElementById("todayWin").textContent = todayWin.toLocaleString();
+    document.getElementById("agentPool").textContent = (accounts.find(a=>a.id===222)?.coins || 20000000).toLocaleString();
+  }
+</script>
 </body>
 </html>
