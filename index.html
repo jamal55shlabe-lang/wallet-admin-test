@@ -10,7 +10,10 @@
     body { margin:0; background:radial-gradient(circle at top,#171d38,#070913 65%); color:var(--txt); direction:rtl; padding-bottom:28px; }
     .app { max-width:480px; margin:10px auto; background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:14px; }
     .hdr { display:flex; justify-content:space-between; align-items:center; gap:8px; background:linear-gradient(135deg,#1d2447,#121629); border:1px solid var(--line); border-radius:14px; padding:10px 12px; margin-bottom:10px; }
-    .tag { background:var(--gold); color:#151105; font-weight:800; font-size:11px; padding:3px 9px; border-radius:999px; }
+    .tag { background:var(--gold); color:#151105; font-weight:800; font-size:11px; padding:3px 9px; border-radius:999px; display:inline-block; }
+    .role-admin { background:linear-gradient(135deg,#ff8c00,#ffd166); color:#1a1000; font-weight:900; font-size:11px; padding:3px 9px; border-radius:999px; }
+    .role-agent { background:#ff8c00; color:#1a1000; font-weight:800; font-size:11px; padding:3px 9px; border-radius:999px; }
+    .role-user { background:#2b7bff; color:#ffffff; font-weight:800; font-size:11px; padding:3px 9px; border-radius:999px; }
     .btn { width:100%; border:none; border-radius:12px; padding:11px 12px; font-weight:700; cursor:pointer; color:#fff; background:var(--panel2); border:1px solid var(--line); }
     .btn-gold { background:linear-gradient(135deg,#ffd166,#e09f1f); color:#171204; border:none; }
     .btn-green { background:linear-gradient(135deg,#00e089,#009e60); color:#041b11; border:none; }
@@ -73,17 +76,8 @@
         <input class="inp" id="regMonth" type="number" min="1" max="12" placeholder="الشهر" style="margin-top:0;" />
         <input class="inp" id="regYear" type="number" min="1940" max="2020" placeholder="السنة" style="margin-top:0;" />
       </div>
-      <input class="inp" id="regCountry" placeholder="البلد (مثال: سوريا)" />
+      <input class="inp" id="regCountry" placeholder="البلد" />
       <button class="btn btn-green" style="margin-top:10px;" id="completeGoogleRegBtn" type="button">تسجيل دخول</button>
-    </div>
-
-    <div class="card">
-      <div class="mut" style="margin-bottom:6px;">حسابات تجريبية سريعة (رصيد البداية 0):</div>
-      <div class="grid3">
-        <button class="btn" type="button" onclick="demoUser(10001,'لاعب 10001')">لاعب 10001</button>
-        <button class="btn" type="button" onclick="demoUser(10002,'لاعب 10002')">لاعب 10002</button>
-        <button class="btn" type="button" onclick="demoUser(222,'وكيل 222')">وكيل 222</button>
-      </div>
     </div>
   </div>
   <div id="mainScreen" style="display:none;">
@@ -92,7 +86,11 @@
         <img id="hdrAvatar" class="avatar-prev" style="width:40px;height:40px;display:none;" alt="" />
         <div>
           <div id="userEmail" class="mut"></div>
-          <div><span class="tag" id="userRole">لاعب</span> <b id="userIdLbl">ID: -</b></div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <b id="userNameLbl">مستخدم</b>
+            <b id="userIdLbl">ID: -</b>
+            <span class="role-user" id="userRoleBadge">مستخدم</span>
+          </div>
         </div>
       </div>
       <div style="display:flex;gap:6px;">
@@ -114,6 +112,10 @@
     </div>
 
     <div id="tab-game" class="card">
+      <div class="row" style="margin-top:0;">
+        <span>📦 الصندوق التجميعي (تخزين الربح)</span>
+        <b style="color:var(--gold);" id="pileUpLbl">0 💎</b>
+      </div>
       <div class="reels">
         <div class="reel" id="r1">🍒<small style="font-size:11px;">CHERRY</small></div>
         <div class="reel" id="r2">🔔<small style="font-size:11px;">BELL</small></div>
@@ -121,9 +123,9 @@
       </div>
       <div class="mut" id="gameMsg" style="text-align:center;color:var(--gold);">جاهز للدوران</div>
       <div class="grid3" style="margin-top:8px;">
-        <button class="btn" onclick="changeBet(-1000)">-</button>
-        <div class="btn" style="cursor:default;">رهان: <b id="betLbl">1,000</b></div>
-        <button class="btn" onclick="changeBet(1000)">+</button>
+        <button class="btn" onclick="stepBet(-1)">-</button>
+        <div class="btn" style="cursor:default;">رهان: <b id="betLbl">3,000</b></div>
+        <button class="btn" onclick="stepBet(1)">+</button>
       </div>
       <div class="grid2" style="margin-top:8px;">
         <button class="btn btn-green" onclick="spin()">دوران</button>
@@ -142,7 +144,7 @@
       </div>
       <div id="wChargeBox" style="margin-top:10px;">
         <div class="mut" style="background:#2b1919;border:1px solid #7d3636;padding:8px;border-radius:10px;margin-bottom:8px;">
-          إرسال طلب الشحن يوثّق الطلب فقط ولا يضيف كوينز تلقائياً (الاعتماد يتم من الإدارة أو الوكيل).
+          مثال الشحن: كل 100$ يقابلها 70$ حصة برنامج و30$ رصيد لعب. إرسال الطلب يوثّق الطلب فقط ولا يضيف رصيداً تلقائياً.
         </div>
         <div class="grid2">
           <button class="btn" style="background:#0099b8;" onclick="pickPay('USDT')">USDT</button>
@@ -173,7 +175,11 @@
     </div>
 
     <div id="tab-admin" class="card" style="display:none;">
-      <b>لوحة تحكم الأدمن — النسب والشحن</b>
+      <b>لوحة تحكم الأدمن — موازنة الأرباح والنسب</b>
+      <div class="grid2" style="margin-top:8px;">
+        <div class="card" style="margin:0;"><div class="mut">مجمع الرهانات (Pool)</div><b style="color:var(--gold);" id="poolLbl">0</b></div>
+        <div class="card" style="margin:0;"><div class="mut">حصة البرنامج 70%</div><b style="color:var(--green);" id="appShareLbl">0</b></div>
+      </div>
       <div class="grid2" style="margin-top:8px;">
         <div><span class="mut">نسبة البرنامج %</span><input class="inp" id="cfgAppPct" type="number" value="70" min="0" max="100" /></div>
         <div><span class="mut">نسبة أرباح اللاعبين $ %</span><input class="inp" id="cfgPlayerPct" type="number" value="30" min="0" max="100" /></div>
@@ -182,7 +188,13 @@
         <div><span class="mut">نسبة فوز/خسارة %</span><input class="inp" id="cfgWinPct" type="number" value="30" min="1" max="95" /></div>
         <div><span class="mut">حد السوبر كوين</span><input class="inp" id="cfgSuperMin" type="number" value="50000" /></div>
       </div>
-      <button class="btn btn-gold" style="margin-top:8px;" onclick="saveConfig()">حفظ النسب (70% / 30%)</button>
+      <div class="card" style="margin-top:8px;padding:10px;">
+        <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;">
+          <input type="checkbox" id="cfgBalancePool" checked />
+          موازنة الأرباح تلقائياً من المجمع (منع الخسارة من رصيد المدير)
+        </label>
+      </div>
+      <button class="btn btn-gold" style="margin-top:8px;" onclick="saveConfig()">حفظ النسب والموازنة</button>
 
       <div class="card" style="margin-top:10px;">
         <b>شحن مباشر من الأدمن (رصيد مفتوح ∞)</b>
@@ -221,14 +233,15 @@
     {i:"🍒",n:"CHERRY",m:5},{i:"🍊",n:"ORANGE",m:6},{i:"🍇",n:"GRAPE",m:7},
     {i:"🔔",n:"BELL",m:10},{i:"1",n:"1BAR",m:12},{i:"2",n:"2BAR",m:15},{i:"7",n:"777",m:70}
   ];
-  let cfg = JSON.parse(localStorage.getItem("slots_cfg_v3") || "null") || { appPct:70, playerPct:30, winPct:30, superMin:50000, agentBonus:10 };
-  let accounts = JSON.parse(localStorage.getItem("slots_accounts_v3") || "null") || [
+  let cfg = JSON.parse(localStorage.getItem("slots_cfg_v4") || "null") || { appPct:70, playerPct:30, winPct:30, superMin:50000, agentBonus:10, balancePool:true };
+  let pool = JSON.parse(localStorage.getItem("slots_pool_v4") || "null") || { total:0, appShare:0, rewardPool:0 };
+  let accounts = JSON.parse(localStorage.getItem("slots_accounts_v4") || "null") || [
     {id:100,name:"مدير النظام",email:"admin@local",role:"أدمن",pass:"88192100",coins:Infinity,dia:0,banned:false,mod:true,unlimited:true},
-    {id:10001,name:"لاعب 10001",email:"player10001@gmail.com",role:"لاعب",pass:"123456",coins:0,dia:0,banned:false,mod:false},
-    {id:10002,name:"لاعب 10002",email:"player10002@gmail.com",role:"لاعب",pass:"123456",coins:0,dia:0,banned:false,mod:false},
+    {id:10001,name:"لاعب 10001",email:"player10001@gmail.com",role:"مستخدم",pass:"123456",coins:0,dia:0,banned:false,mod:false},
+    {id:10002,name:"لاعب 10002",email:"player10002@gmail.com",role:"مستخدم",pass:"123456",coins:0,dia:0,banned:false,mod:false},
     {id:222,name:"وكيل شحن 222",email:"agent222@gmail.com",role:"وكيل شحن",pass:"123456",coins:0,dia:0,banned:false,mod:false}
   ];
-  let logs = JSON.parse(localStorage.getItem("slots_logs_v3") || "[]");
+  let logs = JSON.parse(localStorage.getItem("slots_logs_v4") || "[]");
   let cur = null, bet = 1000, payMethod = "USDT", todayWin = 0, autoTimer = null, audioCtx = null, avatarData = "";
 
   function playSound(type){
@@ -248,14 +261,14 @@
     }catch(_){}
   }
   function saveAll(){
-    localStorage.setItem("slots_cfg_v3",JSON.stringify(cfg));
-    localStorage.setItem("slots_accounts_v3",JSON.stringify(accounts.map(a=>({...a, coins: a.unlimited ? "INF" : a.coins}))));
-    localStorage.setItem("slots_logs_v3",JSON.stringify(logs));
+    localStorage.setItem("slots_cfg_v4",JSON.stringify(cfg));
+    localStorage.setItem("slots_pool_v4",JSON.stringify(pool));
+    localStorage.setItem("slots_accounts_v4",JSON.stringify(accounts.map(a=>({...a, coins: a.unlimited ? "INF" : a.coins}))));
+    localStorage.setItem("slots_logs_v4",JSON.stringify(logs));
   }
   accounts = accounts.map(a=>({...a, coins: a.coins === "INF" ? Infinity : Number(a.coins || 0)}));
 
   function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.style.display="block"; clearTimeout(t._t); t._t=setTimeout(()=>t.style.display="none",3500); }
-  function demoUser(id,name){ const acc = accounts.find(a=>a.id===id); if(acc) openSession(acc); }
 
   document.getElementById("googleBtn").addEventListener("click", () => {
     const box = document.getElementById("googleRegCard");
@@ -283,7 +296,7 @@
     }
     let acc = accounts.find(a=>a.email===mail);
     if(!acc){
-      acc = {id:Date.now()%90000+20000,name,email:mail,phone,dob:`${d}/${m}/${y}`,country,avatar:avatarData,role:"لاعب",pass:"",coins:0,dia:0,banned:false,mod:false};
+      acc = {id:Date.now()%90000+20000,name,email:mail,phone,dob:`${d}/${m}/${y}`,country,avatar:avatarData,role:"مستخدم",pass:"",coins:0,dia:0,banned:false,mod:false};
       accounts.push(acc); saveAll();
     }else{
       acc.name = name; acc.phone = phone; acc.dob = `${d}/${m}/${y}`; acc.country = country; if(avatarData) acc.avatar = avatarData;
@@ -299,12 +312,17 @@
     if(!id){ err.textContent="أدخل المعرف (ID)."; return; }
     const acc = accounts.find(a=>a.id===id);
     if(!acc){ err.textContent="الحساب غير موجود."; return; }
-    if(acc.role==="أدمن" && pass!==acc.pass){ err.textContent="بيانات الدخول غير صحيحة."; return; }
+    if((acc.role==="أدمن" || acc.pass) && pass !== acc.pass){ err.textContent="بيانات الدخول غير صحيحة."; return; }
     if(acc.banned){ err.textContent="الحساب محظور."; return; }
     err.textContent=""; openSession(acc);
   });
+  const BET_TIERS = [3000, 5000, 10000, 25000, 50000, 100000, 200000, 5000000];
+  let betIdx = 0;
+  let pileUpBox = Number(localStorage.getItem("slots_pileup_v4") || "0");
+
   function openSession(acc){
     cur = acc;
+    betIdx = 0; bet = BET_TIERS[betIdx];
     document.getElementById("authScreen").style.display="none";
     document.getElementById("mainScreen").style.display="block";
     document.getElementById("navAdmin").style.display = acc.role==="أدمن" ? "block" : "none";
@@ -323,7 +341,11 @@
   }
   document.querySelectorAll("#topNav .btn").forEach(b=>b.onclick=()=>selectTab(b.dataset.tab));
 
-  function changeBet(d){ bet = Math.max(1000, bet + d); document.getElementById("betLbl").textContent = bet.toLocaleString(); }
+  function stepBet(dir){
+    betIdx = Math.min(BET_TIERS.length - 1, Math.max(0, betIdx + dir));
+    bet = BET_TIERS[betIdx];
+    document.getElementById("betLbl").textContent = bet.toLocaleString();
+  }
   function showSuperBanner(name, amt){
     const el = document.getElementById("superBanner");
     document.getElementById("superWinnerName").textContent = name;
@@ -333,27 +355,46 @@
   }
   function spin(){
     if(!cur || cur.banned) return;
-    if(!cur.unlimited && cur.coins < bet){ document.getElementById("gameMsg").textContent="رصيد الكوينز غير كافٍ (0). اطلب الشحن من الوكيل أو الإدارة."; stopAuto(); return; }
+    if(!cur.unlimited && cur.coins < bet){ document.getElementById("gameMsg").textContent="رصيد الكوينز غير كافٍ للفئة الحالية. اطلب الشحن من الوكيل أو الإدارة."; stopAuto(); return; }
     if(!cur.unlimited) cur.coins -= bet;
+
+    const appRatio = Number(cfg.appPct ?? 70) / 100;
+    const playerRatio = Number(cfg.playerPct ?? 30) / 100;
+    pool.total += bet;
+    pool.appShare += Math.round(bet * appRatio);
+    pool.rewardPool += Math.round(bet * playerRatio);
+    pileUpBox += Math.round(bet * 0.15);
+
     const isWin = (Math.random()*100) < Number(cfg.winPct || 30);
     let a,b,c,win=0;
     if(isWin){
       const sym = SYMS[Math.floor(Math.random()*SYMS.length)];
       a=b=c=sym;
-      const raw = bet * sym.m;
-      win = Math.max(1, Math.round(raw * (Number(cfg.playerPct || 30) / 100)));
+      let rawWin = Math.max(1, Math.round((bet * sym.m) * playerRatio));
+      if(cfg.balancePool){
+        win = Math.min(rawWin, pool.rewardPool);
+        pool.rewardPool -= win;
+      }else{
+        win = rawWin;
+      }
+      if(win >= Number(cfg.superMin || 50000) && pileUpBox > 0){
+        const bonus = Math.min(pileUpBox, Math.round(win * 0.25));
+        win += bonus;
+        pileUpBox -= bonus;
+      }
     }else{
       a=SYMS[0]; b=SYMS[3]; c=SYMS[6];
     }
     [["r1",a],["r2",b],["r3",c]].forEach(([id,s])=>document.getElementById(id).innerHTML=`${s.i}<small style="font-size:11px;">${s.n}</small>`);
     cur.dia += win; todayWin += win;
+    localStorage.setItem("slots_pileup_v4", String(pileUpBox));
     if(win > 0){
       if(win >= Number(cfg.superMin || 50000)){ playSound("super"); showSuperBanner(cur.name, win); }
       else { playSound("win"); }
       document.getElementById("gameMsg").textContent = `مبروك! فوز +${win.toLocaleString()} 💎`;
       logs.unshift(`فوز ${cur.name} (ID ${cur.id}): +${win.toLocaleString()} 💎`);
     }else{
-      document.getElementById("gameMsg").textContent = "حظاً أوفر في الدورة القادمة";
+      document.getElementById("gameMsg").textContent = cfg.balancePool && isWin ? "المجمع قيد التجميع — حظاً أوفر" : "حظاً أوفر في الدورة القادمة";
     }
     saveAll(); renderAll();
   }
@@ -403,12 +444,14 @@
     document.getElementById("cfgPlayerPct").value = cfg.playerPct;
     document.getElementById("cfgWinPct").value = cfg.winPct;
     document.getElementById("cfgSuperMin").value = cfg.superMin;
+    document.getElementById("cfgBalancePool").checked = cfg.balancePool !== false;
   }
   function saveConfig(){
     cfg.appPct = Number(document.getElementById("cfgAppPct").value || 70);
     cfg.playerPct = Number(document.getElementById("cfgPlayerPct").value || 30);
     cfg.winPct = Number(document.getElementById("cfgWinPct").value || 30);
     cfg.superMin = Number(document.getElementById("cfgSuperMin").value || 50000);
+    cfg.balancePool = document.getElementById("cfgBalancePool").checked;
     saveAll(); toast(`تم حفظ النسب (${cfg.appPct}% برنامج / ${cfg.playerPct}% لاعب)`); renderAll();
   }
   function adminCharge(isAgent){
@@ -438,17 +481,30 @@
     saveAll(); renderAdmin(); toast("تم التحديث");
   }
   function renderAdmin(){
-    document.getElementById("adminMembers").innerHTML = accounts.map(a=>`
+    document.getElementById("adminMembers").innerHTML = accounts.map(a=>{
+      const badgeCls = a.role==="أدمن" ? "role-admin" : (a.role==="وكيل شحن" ? "role-agent" : "role-user");
+      const badgeTxt = a.role==="أدمن" ? "مدير لبرنامج" : a.role;
+      return `
       <div class="row">
-        <div><b>${a.name}</b> <span class="mut">(${a.id} | ${a.role}${a.mod?" | مراقب":""})</span><br><span class="mut">${a.unlimited?"∞ مفتوح":a.coins.toLocaleString()} كوينز | ${a.dia.toLocaleString()} 💎 | ${a.banned?"محظور":"نشط"}</span></div>
+        <div>
+          <b>${a.name}</b> <span class="mut">(ID: ${a.id})</span> <span class="${badgeCls}">${badgeTxt}</span>${a.mod?" <span class='tag'>مراقب</span>":""}
+          <br><span class="mut">${a.unlimited?"∞ مفتوح":a.coins.toLocaleString()} كوينز | ${a.dia.toLocaleString()} 💎 | ${a.banned?"محظور":"نشط"}</span>
+        </div>
         <button class="btn" style="width:auto;padding:5px 9px;" onclick="document.getElementById('admTargetId').value=${a.id}">تحديد</button>
-      </div>`).join("");
+      </div>`;
+    }).join("");
   }
   function renderAll(){
     if(!cur) return;
+    document.getElementById("betLbl").textContent = bet.toLocaleString();
+    document.getElementById("pileUpLbl").textContent = pileUpBox.toLocaleString() + " 💎";
     document.getElementById("userEmail").textContent = cur.email;
-    document.getElementById("userRole").textContent = cur.role;
+    document.getElementById("userNameLbl").textContent = cur.name;
     document.getElementById("userIdLbl").textContent = "ID: " + cur.id;
+    const badge = document.getElementById("userRoleBadge");
+    if(cur.role==="أدمن"){ badge.className="role-admin"; badge.textContent="مدير لبرنامج"; }
+    else if(cur.role==="وكيل شحن"){ badge.className="role-agent"; badge.textContent="وكيل شحن"; }
+    else { badge.className="role-user"; badge.textContent="مستخدم"; }
     document.getElementById("diaBal").textContent = cur.dia.toLocaleString();
     document.getElementById("coinBal").textContent = cur.unlimited ? "∞ مفتوح" : cur.coins.toLocaleString();
     document.getElementById("todayWin").textContent = todayWin.toLocaleString();
@@ -456,6 +512,8 @@
     document.getElementById("agBonusLbl").textContent = (cfg.agentBonus || 10) + "%";
     const ag = accounts.find(a=>a.id===222);
     document.getElementById("agentPool").textContent = ag ? (ag.unlimited ? "∞ مفتوح" : ag.coins.toLocaleString()) : "0";
+    document.getElementById("poolLbl").textContent = pool.total.toLocaleString();
+    document.getElementById("appShareLbl").textContent = pool.appShare.toLocaleString();
   }
 </script>
 </body>
