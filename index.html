@@ -138,16 +138,18 @@
     </div>
 
     <div id="tab-wallet" class="card" style="display:none;">
-      <div class="grid2">
+      <div class="grid3" id="walletModeBar">
         <button class="btn btn-gold" onclick="setWMode('charge')">طلب شحن</button>
-        <button class="btn" onclick="setWMode('withdraw')">سحب الأرباح</button>
+        <button class="btn" id="btnWithdrawTab" onclick="setWMode('withdraw')">سحب الأرباح</button>
+        <button class="btn" onclick="setWMode('agents')">وكلاء الشحن</button>
       </div>
+
       <div id="wChargeBox" style="margin-top:10px;">
         <div class="mut" style="background:#2b1919;border:1px solid #7d3636;padding:8px;border-radius:10px;margin-bottom:8px;">
           مثال الشحن: كل 100$ يقابلها 70$ حصة برنامج و30$ رصيد لعب. إرسال الطلب يوثّق الطلب فقط ولا يضيف رصيداً تلقائياً.
         </div>
         <div class="grid2">
-          <button class="btn" style="background:#0099b8;" onclick="pickPay('USDT')">USDT</button>
+          <button class="btn" style="background:#0099b8;" onclick="pickPay('USDT-TRC20')">USDT-TRC20</button>
           <button class="btn" onclick="pickPay('شام كاش')">شام كاش</button>
         </div>
         <input class="inp" id="reqId" type="number" placeholder="ID الحساب" />
@@ -155,12 +157,67 @@
         <input class="inp" id="reqRef" placeholder="رقم الإشعار" />
         <button class="btn btn-green" style="margin-top:8px;" onclick="sendChargeReq()">إرسال طلب الشحن</button>
       </div>
+
       <div id="wWithdrawBox" style="display:none;margin-top:10px;">
-        <input class="inp" id="wdMethod" placeholder="وسيلة السحب (شام كاش / USDT)" />
-        <input class="inp" id="wdAmt" type="number" placeholder="كمية الألماس للسحب" />
-        <button class="btn btn-gold" style="margin-top:8px;" onclick="sendWithdrawReq()">تأكيد السحب</button>
+        <div class="row" style="margin-top:0;">
+          <span>السحب (100,000 💎 = 1$)</span>
+          <b id="wdSelectedAgentLbl" style="color:var(--gold);">اختر وكيلاً أو خاصاً</b>
+        </div>
+        <div class="grid2" style="margin-top:8px;">
+          <button class="btn" onclick="pickWdTier(10)">1,000,000 💎 — $10</button>
+          <button class="btn" onclick="pickWdTier(30)">3,000,000 💎 — $30</button>
+          <button class="btn" onclick="pickWdTier(50)">5,000,000 💎 — $50</button>
+          <button class="btn" onclick="pickWdTier(100)">10,000,000 💎 — $100</button>
+          <button class="btn" onclick="pickWdTier(300)">30,000,000 💎 — $300</button>
+          <button class="btn" onclick="pickWdTier(500)">50,000,000 💎 — $500</button>
+        </div>
+        <div class="grid2" style="margin-top:8px;">
+          <input class="inp" id="wdCustomUsd" type="number" min="1" placeholder="مبلغ مخصص ($)" style="margin:0;" oninput="syncCustomWd()" />
+          <div class="inp" style="margin:0;display:flex;align-items:center;justify-content:space-between;">
+            <span class="mut">الألماس:</span>
+            <b id="wdDiaNeed">1,000,000</b>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:10px;padding:10px;">
+          <div class="mut" style="margin-bottom:6px;">القناة / المحفظة الخاصة (للسحب الخاص المرتبط بالإدارة حصراً):</div>
+          <div class="grid2">
+            <select class="inp" id="wdChannel" style="margin:0;">
+              <option value="USDT-TRC20">USDT-TRC20</option>
+              <option value="شام كاش">شام كاش</option>
+            </select>
+            <input class="inp" id="wdWalletAddr" placeholder="عنوان المحفظة / رقم الحساب" style="margin:0;" />
+          </div>
+          <input class="inp" id="wdProofNote" placeholder="ملاحظة / مرجع توثيق لقطة الشاشة (اختياري)" />
+        </div>
+
+        <div class="grid2" style="margin-top:8px;">
+          <button class="btn btn-gold" onclick="openWithdrawConfirm('agent')">سحب إلى حساب الوكيل</button>
+          <button class="btn btn-green" onclick="openWithdrawConfirm('private')">سحب إلى حسابي الخاص</button>
+        </div>
       </div>
+
+      <div id="wAgentsBox" style="display:none;margin-top:10px;">
+        <div class="row" style="margin-top:0;gap:6px;">
+          <input class="inp" id="agentSearchInp" type="text" placeholder="ابحث بالـ ID أو اسم وكيل الشحن..." style="margin:0;flex:1;" />
+          <button class="btn btn-gold" style="width:auto;padding:10px 14px;" onclick="renderAgentsList()">بحث</button>
+        </div>
+        <div id="agentsList" style="margin-top:8px;"></div>
+      </div>
+
       <div id="wLogsBox" style="margin-top:10px;"></div>
+    </div>
+
+    <div id="wdConfirmModal" class="card" style="display:none;border-color:var(--gold);background:#171c36;">
+      <b style="color:var(--gold);">تأكيد المعلومات</b>
+      <div class="row"><span>المرسل:</span><b id="cfmSender">-</b></div>
+      <div class="row"><span>القناة / الوجهة:</span><b id="cfmChannel">-</b></div>
+      <div class="row"><span>مبلغ السحب:</span><b id="cfmUsd">-</b></div>
+      <div class="row"><span>الألماس المطلوبة:</span><b id="cfmDia">-</b></div>
+      <div class="grid2" style="margin-top:10px;">
+        <button class="btn btn-green" onclick="confirmWithdrawSubmit()">سحب</button>
+        <button class="btn" onclick="closeWithdrawConfirm()">إلغاء</button>
+      </div>
     </div>
 
     <div id="tab-agent" class="card" style="display:none;">
@@ -172,6 +229,8 @@
       <input class="inp" id="agTargetId" type="number" placeholder="ID اللاعب" />
       <input class="inp" id="agCoins" type="number" placeholder="كمية الكوينز" />
       <button class="btn btn-green" style="margin-top:8px;" onclick="agentSendCoins()">إرسال الكوينز للاعب</button>
+      <div id="agChargeConfirm" class="row" style="display:none;border-color:var(--green);background:#07291d;color:#b8ffdf;"></div>
+      <div id="agChargeHistory" style="margin-top:8px;"></div>
     </div>
 
     <div id="tab-admin" class="card" style="display:none;">
@@ -205,6 +264,13 @@
           <button class="btn btn-green" onclick="adminCharge(true)">شحن وكيل (مع زيادة نسبة)</button>
           <button class="btn" onclick="adminCharge(false)">شحن مستخدم (بدون نسبة)</button>
         </div>
+        <div id="admChargeConfirm" class="row" style="display:none;border-color:var(--green);background:#07291d;color:#b8ffdf;"></div>
+        <div id="admChargeHistory" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="card" style="margin-top:10px;">
+        <b>طلبات السحب الخاص (توثيق لقطة الشاشة والإرسال اليدوي)</b>
+        <div id="privateWithdrawList" style="margin-top:6px;"></div>
       </div>
 
       <div class="card" style="margin-top:10px;">
@@ -233,16 +299,18 @@
     {i:"🍒",n:"CHERRY",m:5},{i:"🍊",n:"ORANGE",m:6},{i:"🍇",n:"GRAPE",m:7},
     {i:"🔔",n:"BELL",m:10},{i:"1",n:"1BAR",m:12},{i:"2",n:"2BAR",m:15},{i:"7",n:"777",m:70}
   ];
-  let cfg = JSON.parse(localStorage.getItem("slots_cfg_v5") || "null") || { appPct:70, playerPct:30, winPct:30, superMin:50000, agentBonus:10, balancePool:true };
-  let pool = JSON.parse(localStorage.getItem("slots_pool_v5") || "null") || { total:0, appShare:0, rewardPool:0 };
-  let accounts = JSON.parse(localStorage.getItem("slots_accounts_v5") || "null") || [
+  let cfg = JSON.parse(localStorage.getItem("slots_cfg_v7") || "null") || { appPct:70, playerPct:30, winPct:30, superMin:50000, agentBonus:10, balancePool:true };
+  let pool = JSON.parse(localStorage.getItem("slots_pool_v7") || "null") || { total:0, appShare:0, rewardPool:0 };
+  let accounts = JSON.parse(localStorage.getItem("slots_accounts_v7") || "null") || [
     {id:100,name:"مدير النظام",email:"admin@local",role:"أدمن",pass:"88192100",coins:Infinity,dia:0,banned:false,mod:true,unlimited:true},
     {id:10001,name:"لاعب 10001",email:"player10001@gmail.com",role:"مستخدم",pass:"123456",coins:0,dia:0,banned:false,mod:false},
     {id:10002,name:"لاعب 10002",email:"player10002@gmail.com",role:"مستخدم",pass:"123456",coins:0,dia:0,banned:false,mod:false},
     {id:222,name:"وكيل شحن 222",email:"agent222@gmail.com",role:"وكيل شحن",pass:"123456",coins:0,dia:0,banned:false,mod:false}
   ];
-  let logs = JSON.parse(localStorage.getItem("slots_logs_v5") || "[]");
-  let cur = null, bet = 3000, payMethod = "USDT", todayWin = 0, autoTimer = null, audioCtx = null, avatarData = "";
+  let logs = JSON.parse(localStorage.getItem("slots_logs_v7") || "[]");
+  let chargeConfirms = JSON.parse(localStorage.getItem("slots_charge_confirms_v7") || "[]");
+  let privateWithdrawDocs = JSON.parse(localStorage.getItem("slots_private_wd_v7") || "[]");
+  let cur = null, bet = 3000, payMethod = "USDT-TRC20", todayWin = 0, autoTimer = null, audioCtx = null, avatarData = "";
 
   function playSound(type){
     try{
@@ -261,10 +329,12 @@
     }catch(_){}
   }
   function saveAll(){
-    localStorage.setItem("slots_cfg_v5",JSON.stringify(cfg));
-    localStorage.setItem("slots_pool_v5",JSON.stringify(pool));
-    localStorage.setItem("slots_accounts_v5",JSON.stringify(accounts.map(a=>({...a, coins: a.unlimited ? "INF" : a.coins}))));
-    localStorage.setItem("slots_logs_v5",JSON.stringify(logs));
+    localStorage.setItem("slots_cfg_v7",JSON.stringify(cfg));
+    localStorage.setItem("slots_pool_v7",JSON.stringify(pool));
+    localStorage.setItem("slots_accounts_v7",JSON.stringify(accounts.map(a=>({...a, coins: a.unlimited ? "INF" : a.coins}))));
+    localStorage.setItem("slots_logs_v7",JSON.stringify(logs));
+    localStorage.setItem("slots_charge_confirms_v7",JSON.stringify(chargeConfirms));
+    localStorage.setItem("slots_private_wd_v7",JSON.stringify(privateWithdrawDocs));
   }
   accounts = accounts.map(a=>({...a, coins: a.coins === "INF" ? Infinity : Number(a.coins || 0)}));
 
@@ -318,8 +388,12 @@
     err.textContent=""; openSession(acc);
   });
   const BET_TIERS = [3000, 5000, 10000, 25000, 50000, 100000, 200000, 5000000];
+  const DIA_PER_USD = 100000;
   let betIdx = 0;
-  let pileUpBox = Number(localStorage.getItem("slots_pileup_v5") || "0");
+  let wdUsd = 10;
+  let wdTargetMode = "agent";
+  let selectedAgentId = null;
+  let pileUpBox = Number(localStorage.getItem("slots_pileup_v7") || "0");
 
   function openSession(acc){
     cur = acc;
@@ -334,14 +408,14 @@
     syncCfgInputs();
     renderAll();
   }
-  function logout(){ stopAuto(); cur=null; document.getElementById("mainScreen").style.display="none"; document.getElementById("authScreen").style.display="block"; }
+  function logout(){ stopAuto(); cur=null; closeWithdrawConfirm(); document.getElementById("mainScreen").style.display="none"; document.getElementById("authScreen").style.display="block"; }
   function selectTab(t){
     if(t === "admin" && cur?.role !== "أدمن") t = "game";
     if(t === "agent" && !isAgentOrAdmin(cur)) t = "game";
     document.querySelectorAll("#topNav .btn").forEach(b=>b.classList.toggle("nav-active", b.dataset.tab===t));
     ["game","wallet","agent","admin"].forEach(k=>document.getElementById("tab-"+k).style.display = k===t ? "block" : "none");
-    if(t==="admin") renderAdmin();
-    if(t==="wallet") renderLogs();
+    if(t==="admin"){ renderAdmin(); renderPrivateWithdraws(); }
+    if(t==="wallet"){ setWMode("charge"); }
   }
   document.querySelectorAll("#topNav .btn").forEach(b=>b.onclick=()=>selectTab(b.dataset.tab));
 
@@ -391,7 +465,7 @@
     }
     [["r1",a],["r2",b],["r3",c]].forEach(([id,s])=>document.getElementById(id).innerHTML=`${s.i}<small style="font-size:11px;">${s.n}</small>`);
     cur.dia += win; todayWin += win;
-    localStorage.setItem("slots_pileup_v5", String(pileUpBox));
+    localStorage.setItem("slots_pileup_v7", String(pileUpBox));
     if(win > 0){
       if(win >= Number(cfg.superMin || 50000)){ playSound("super"); showSuperBanner(cur.name, win); }
       else { playSound("win"); }
@@ -406,8 +480,15 @@
   function stopAuto(){ clearInterval(autoTimer); autoTimer=null; document.getElementById("autoBtn").textContent="دوران تلقائي: إيقاف"; }
 
   function setWMode(m){
+    if(m === "withdraw" && cur?.role === "أدمن"){
+      toast("خيار السحب غير متاح في حساب المدير.");
+      m = "charge";
+    }
     document.getElementById("wChargeBox").style.display = m==="charge"?"block":"none";
-    document.getElementById("wWithdrawBox").style.display = m==="withdraw"?"block":"none";
+    document.getElementById("wWithdrawBox").style.display = (m==="withdraw" && cur?.role!=="أدمن")?"block":"none";
+    document.getElementById("wAgentsBox").style.display = m==="agents"?"block":"none";
+    if(m==="agents") renderAgentsList();
+    renderLogs();
   }
   function pickPay(p){ payMethod=p; toast("تم اختيار "+p); }
   function sendChargeReq(){
@@ -417,24 +498,164 @@
     logs.unshift(`طلب شحن (${payMethod}) للحساب ${tid}: ${coins.toLocaleString()} كوينز | ${ref} (بانتظار الاعتماد - لم يُضف رصيد)`);
     saveAll(); toast("تم تسجيل طلب الشحن بدون إضافة رصيد تلقائي"); renderLogs();
   }
-  function sendWithdrawReq(){
-    const amt = Number(document.getElementById("wdAmt").value || 0);
-    const m = document.getElementById("wdMethod").value || "غير محدد";
-    if(!amt || amt>cur.dia){ toast("رصيد الألماس غير كافٍ."); return; }
-    cur.dia -= amt;
-    logs.unshift(`سحب ${amt.toLocaleString()} 💎 عبر ${m}`);
-    saveAll(); renderAll(); toast("تم تسجيل طلب السحب");
+  function pickWdTier(usd){
+    wdUsd = Number(usd) || 10;
+    document.getElementById("wdCustomUsd").value = wdUsd;
+    document.getElementById("wdDiaNeed").textContent = (wdUsd * DIA_PER_USD).toLocaleString();
+  }
+  function syncCustomWd(){
+    const v = Number(document.getElementById("wdCustomUsd").value || 0);
+    wdUsd = v > 0 ? v : 10;
+    document.getElementById("wdDiaNeed").textContent = (wdUsd * DIA_PER_USD).toLocaleString();
+  }
+  function renderAgentsList(){
+    const q = (document.getElementById("agentSearchInp")?.value || "").trim().toLowerCase();
+    const agents = accounts.filter(a => a.role === "وكيل شحن").filter(a => {
+      if(!q) return true;
+      return String(a.id).includes(q) || (a.name || "").toLowerCase().includes(q);
+    });
+    const box = document.getElementById("agentsList");
+    if(!box) return;
+    if(!agents.length){
+      box.innerHTML = `<div class="row"><span class="mut">لا يوجد وكلاء شحن مطابقون للبحث.</span></div>`;
+      return;
+    }
+    box.innerHTML = agents.map(ag => `
+      <div class="row">
+        <div>
+          <b>${ag.name}</b> <span class="role-agent">وكيل شحن</span>
+          <br><span class="mut">ID: ${ag.id}</span>
+        </div>
+        <button class="btn btn-gold" style="width:auto;padding:6px 12px;" onclick="selectAgentForWithdraw(${ag.id})">اختيار</button>
+      </div>
+    `).join("");
+  }
+  function selectAgentForWithdraw(id){
+    selectedAgentId = id;
+    const ag = accounts.find(a => a.id === id);
+    document.getElementById("wdSelectedAgentLbl").textContent = `وكيل: ${ag?.name || id} (ID ${id})`;
+    setWMode("withdraw");
+    toast(`تم اختيار وكيل الشحن ID ${id}`);
+  }
+  function openWithdrawConfirm(mode){
+    if(cur?.role === "أدمن"){ toast("حساب المدير لا يملك خيار سحب."); return; }
+    wdTargetMode = mode;
+    const needDia = wdUsd * DIA_PER_USD;
+    if(needDia <= 0 || cur.dia < needDia){ toast("رصيد الألماس غير كافٍ لهذه الفئة."); return; }
+
+    const ch = document.getElementById("wdChannel").value;
+    const addr = document.getElementById("wdWalletAddr").value.trim();
+    if(mode === "private" && !addr){
+      toast("أدخل عنوان المحفظة الخاصة (USDT-TRC20 أو شام كاش).");
+      return;
+    }
+    if(mode === "agent" && !selectedAgentId){
+      const firstAg = accounts.find(a => a.role === "وكيل شحن");
+      if(firstAg) selectedAgentId = firstAg.id;
+    }
+    document.getElementById("cfmSender").textContent = `${cur.name} (ID: ${cur.id})`;
+    document.getElementById("cfmChannel").textContent = mode === "private" ? `${ch} — ${addr}` : `وكيل شحن ID: ${selectedAgentId || "-"}`;
+    document.getElementById("cfmUsd").textContent = `$${wdUsd}`;
+    document.getElementById("cfmDia").textContent = needDia.toLocaleString() + " 💎";
+    document.getElementById("wdConfirmModal").style.display = "block";
+  }
+  function closeWithdrawConfirm(){ document.getElementById("wdConfirmModal").style.display = "none"; }
+  function confirmWithdrawSubmit(){
+    const needDia = wdUsd * DIA_PER_USD;
+    if(cur.dia < needDia){ toast("رصيد الألماس غير كافٍ."); closeWithdrawConfirm(); return; }
+    cur.dia -= needDia;
+
+    const ch = document.getElementById("wdChannel").value;
+    const addr = document.getElementById("wdWalletAddr").value.trim();
+    const note = document.getElementById("wdProofNote").value.trim();
+    const time = new Date().toLocaleTimeString("ar");
+
+    if(wdTargetMode === "private"){
+      privateWithdrawDocs.unshift({
+        id: Date.now(), senderId: cur.id, senderName: cur.name,
+        channel: ch, wallet: addr, usd: wdUsd, dia: needDia,
+        note: note || "بانتظار توثيق لقطة الشاشة من الإدارة",
+        status: "بانتظار الإرسال اليدوي", time
+      });
+      const msg = `إشعار سحب خاص (للإدارة حصراً) | المرسل: ${cur.name} (ID ${cur.id}) | $${wdUsd} (${needDia.toLocaleString()} 💎) | ${ch}: ${addr}`;
+      logs.unshift(msg);
+      pushChargeConfirm({ scope: "admin", agentId: null, targetId: cur.id, summary: msg, time });
+      toast("تم إرسال طلب السحب الخاص إلى الإدارة للتوثيق والإرسال اليدوي.");
+    }else{
+      const ag = accounts.find(a => a.id === selectedAgentId);
+      if(ag){ ag.dia = (ag.dia || 0) + needDia; ag.coins = (ag.coins || 0) + needDia; }
+      const msg = `إشعار سحب إلى وكيل ID ${selectedAgentId} | المرسل: ${cur.name} (ID ${cur.id}) | $${wdUsd} (${needDia.toLocaleString()} 💎)`;
+      logs.unshift(msg);
+      pushChargeConfirm({ scope: "agent", agentId: selectedAgentId, targetId: cur.id, summary: msg, time });
+      pushChargeConfirm({ scope: "admin", agentId: selectedAgentId, targetId: cur.id, summary: msg, time });
+      toast(`تم إرسال إشعار السحب إلى الوكيل ID ${selectedAgentId}`);
+    }
+    closeWithdrawConfirm(); saveAll(); renderAll(); renderLogs();
+  }
+  function markPrivateSent(docId){
+    const doc = privateWithdrawDocs.find(x => x.id === docId);
+    if(!doc) return;
+    doc.status = "تم الإرسال وتوثيق لقطة الشاشة";
+    saveAll(); renderPrivateWithdraws(); toast("تم توثيق إرسال السحب الخاص");
+  }
+  function renderPrivateWithdraws(){
+    const box = document.getElementById("privateWithdrawList");
+    if(!box) return;
+    if(!privateWithdrawDocs.length){
+      box.innerHTML = `<div class="row"><span class="mut">لا توجد طلبات سحب خاص حالياً.</span></div>`;
+      return;
+    }
+    box.innerHTML = privateWithdrawDocs.slice(0, 10).map(d => `
+      <div class="row">
+        <div>
+          <b>${d.senderName}</b> <span class="mut">(ID: ${d.senderId})</span> — <b>$${d.usd}</b> (${d.dia.toLocaleString()} 💎)
+          <br><span class="mut">${d.channel}: ${d.wallet} | ${d.note}</span>
+          <br><span style="color:var(--gold);">${d.status} (${d.time})</span>
+        </div>
+        <button class="btn btn-green" style="width:auto;padding:5px 9px;" onclick="markPrivateSent(${d.id})">توثيق</button>
+      </div>
+    `).join("");
   }
   function renderLogs(){
     document.getElementById("wLogsBox").innerHTML = (logs.length?logs:["لا توجد سجلات."]).slice(0,10).map(x=>`<div class="row">${x}</div>`).join("");
   }
 
-  function agentSendCoins(){
-    if(!isAgentOrAdmin(cur)){
-      toast("غير مسموح: إرسال الكوينز متاح لوكلاء الشحن فقط.");
-      selectTab("game");
-      return;
+  function pushChargeConfirm(entry){
+    chargeConfirms.unshift(entry);
+    chargeConfirms = chargeConfirms.slice(0, 25);
+    saveAll();
+    renderChargeConfirms();
+  }
+  function renderChargeConfirms(){
+    const admBox = document.getElementById("admChargeConfirm");
+    const admHist = document.getElementById("admChargeHistory");
+    const agBox = document.getElementById("agChargeConfirm");
+    const agHist = document.getElementById("agChargeHistory");
+
+    const latestAdmin = chargeConfirms.find(x => x.scope === "admin");
+    if(admBox && latestAdmin){
+      admBox.style.display = "flex";
+      admBox.innerHTML = `<span>✅ <b>تم الشحن</b> — ${latestAdmin.summary}</span><span class="mut">${latestAdmin.time}</span>`;
     }
+    if(admHist){
+      admHist.innerHTML = chargeConfirms.filter(x => x.scope === "admin").slice(0, 6)
+        .map(x => `<div class="row"><span>✅ ${x.summary}</span><span class="mut">${x.time}</span></div>`).join("");
+    }
+    const curId = cur?.id;
+    const agentItems = chargeConfirms.filter(x => x.scope === "agent" && (!curId || x.agentId === curId || x.targetId === curId));
+    const latestAgent = agentItems[0];
+    if(agBox && latestAgent){
+      agBox.style.display = "flex";
+      agBox.innerHTML = `<span>✅ <b>تم الشحن</b> — ${latestAgent.summary}</span><span class="mut">${latestAgent.time}</span>`;
+    }
+    if(agHist){
+      agHist.innerHTML = agentItems.slice(0, 6)
+        .map(x => `<div class="row"><span>✅ ${x.summary}</span><span class="mut">${x.time}</span></div>`).join("");
+    }
+  }
+
+  function agentSendCoins(){
+    if(!isAgentOrAdmin(cur)){ toast("غير مسموح: إرسال الكوينز متاح لوكلاء الشحن فقط."); selectTab("game"); return; }
     const tid = Number(document.getElementById("agTargetId").value);
     const amt = Number(document.getElementById("agCoins").value);
     const target = accounts.find(a=>a.id===tid);
@@ -442,8 +663,12 @@
     if(!cur.unlimited && cur.coins < amt){ toast("رصيد الوكيل غير كافٍ."); return; }
     if(!cur.unlimited) cur.coins -= amt;
     target.coins += amt;
+
+    const summary = `من وكيل ID ${cur.id} إلى مستخدم ID ${tid}: +${amt.toLocaleString()} (بدون بونص)`;
     logs.unshift(`وكيل ${cur.id} أرسل ${amt.toLocaleString()} كوينز للمستخدم ${tid} (بدون بونص للمستخدم)`);
-    saveAll(); renderAll(); toast(`تم إرسال ${amt.toLocaleString()} للمستخدم ${tid} بدون زيادة`);
+    pushChargeConfirm({ scope: "agent", agentId: cur.id, targetId: tid, summary, time: new Date().toLocaleTimeString("ar") });
+    pushChargeConfirm({ scope: "admin", agentId: cur.id, targetId: tid, summary, time: new Date().toLocaleTimeString("ar") });
+    saveAll(); renderAll(); toast(`تم الشحن — ${summary}`);
   }
 
   function syncCfgInputs(){
@@ -466,17 +691,26 @@
     const coins = Number(document.getElementById("admChargeCoins").value || 0);
     const extraPct = Number(document.getElementById("admAgentBonus").value || 0);
     const acc = accounts.find(a=>a.id===tid);
-    if(!acc || !coins){ toast("تحقق من ID والكمية."); return; }
+    if(!acc || !coins || coins <= 0){ toast("تحقق من ID والكمية."); return; }
+
+    let summary = "";
     if(isAgent){
       cfg.agentBonus = (cfg.agentBonus || 10) + extraPct;
       const bonus = Math.round(coins * (cfg.agentBonus / 100));
       acc.coins += coins + bonus;
+      acc.role = "وكيل شحن";
+      summary = `وكيل شحن (${acc.name} | ID ${tid}): +${coins.toLocaleString()} + بونص ${bonus.toLocaleString()} (${cfg.agentBonus}%)`;
       logs.unshift(`أدمن شحن وكيل ${tid}: ${coins.toLocaleString()} + بونص ${bonus.toLocaleString()} (${cfg.agentBonus}%)`);
+      pushChargeConfirm({ scope: "agent", agentId: tid, targetId: tid, summary, time: new Date().toLocaleTimeString("ar") });
     }else{
       acc.coins += coins;
+      summary = `مستخدم (${acc.name} | ID ${tid}): +${coins.toLocaleString()} (بدون نسبة)`;
       logs.unshift(`أدمن شحن مستخدم ${tid}: ${coins.toLocaleString()} (بدون نسبة)`);
     }
-    saveAll(); renderAll(); renderAdmin(); toast("تم تنفيذ الشحن");
+    pushChargeConfirm({ scope: "admin", agentId: isAgent ? tid : null, targetId: tid, summary, time: new Date().toLocaleTimeString("ar") });
+    saveAll(); renderAll(); renderAdmin();
+    toast(`تم الشحن — ${summary}`);
+    alert(`تم الشحن\n${summary}`);
   }
   function adminAction(type){
     const tid = Number(document.getElementById("admTargetId").value);
@@ -488,9 +722,7 @@
       const usedIds = new Set(accounts.map(x=>x.id));
       let nextAgentId = inputId || 222;
       if(acc.role !== "وكيل شحن"){
-        while(usedIds.has(nextAgentId) || nextAgentId === 100){
-          nextAgentId++;
-        }
+        while(usedIds.has(nextAgentId) || nextAgentId === 100){ nextAgentId++; }
         acc.role = "وكيل شحن";
         acc.id = nextAgentId;
         if(cur && cur === acc) document.getElementById("userIdLbl").textContent = "ID: " + acc.id;
@@ -513,11 +745,14 @@
         <button class="btn" style="width:auto;padding:5px 9px;" onclick="document.getElementById('admTargetId').value=${a.id}">تحديد</button>
       </div>`;
     }).join("");
+    renderPrivateWithdraws();
   }
   function renderAll(){
     if(!cur) return;
     document.getElementById("navAdmin").style.display = cur.role==="أدمن" ? "block" : "none";
     document.getElementById("navAgent").style.display = isAgentOrAdmin(cur) ? "block" : "none";
+    const btnWd = document.getElementById("btnWithdrawTab");
+    if(btnWd) btnWd.style.display = cur.role === "أدمن" ? "none" : "block";
     document.getElementById("betLbl").textContent = bet.toLocaleString();
     document.getElementById("pileUpLbl").textContent = pileUpBox.toLocaleString() + " 💎";
     document.getElementById("userEmail").textContent = cur.email;
@@ -536,6 +771,7 @@
     document.getElementById("agentPool").textContent = ag ? (ag.unlimited ? "∞ مفتوح" : ag.coins.toLocaleString()) : "0";
     document.getElementById("poolLbl").textContent = pool.total.toLocaleString();
     document.getElementById("appShareLbl").textContent = pool.appShare.toLocaleString();
+    renderChargeConfirms();
   }
 </script>
 </body>
