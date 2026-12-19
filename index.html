@@ -3,185 +3,222 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SLOTS Bonus Pile Up</title>
+  <title>منصة الألعاب والمحفظة</title>
   <style>
-    :root { --bg:#0c0f17; --card:#151a26; --card2:#1d2434; --gold:#f5b942; --text:#f3f6fb; --muted:#9aa5b8; --ok:#1ea97c; --bad:#e05252; --line:#2a3347; }
-    * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
-    body { margin:0; background:var(--bg); color:var(--text); padding:14px; }
-    .app { max-width:840px; margin:0 auto; display:grid; gap:12px; }
-    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; }
-    .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; }
-    .tabs { display:flex; gap:8px; flex-wrap:wrap; }
-    button,input,select { border-radius:10px; border:1px solid var(--line); background:var(--card2); color:var(--text); padding:10px 12px; font-size:14px; }
-    button { cursor:pointer; font-weight:600; }
-    button.primary { background:var(--gold); color:#111; border-color:var(--gold); }
-    button.ok { background:var(--ok); color:#fff; border-color:var(--ok); }
-    button.bad { background:var(--bad); color:#fff; border-color:var(--bad); }
-    button.active { outline:2px solid var(--gold); }
-    .hidden { display:none !important; }
-    .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; }
-    .stat { background:var(--card2); border:1px solid var(--line); border-radius:10px; padding:10px; }
-    .stat small { color:var(--muted); display:block; }
-    .stat strong { font-size:18px; }
-    .reels { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:12px 0; }
-    .reel { background:#090c12; border:1px solid var(--gold); border-radius:12px; height:82px; display:flex; align-items:center; justify-content:center; font-size:34px; }
-    .wallet-box { display:flex; gap:8px; align-items:center; background:#090c12; padding:8px 10px; border-radius:10px; border:1px dashed var(--gold); }
-    .wallet-box code { flex:1; overflow-wrap:anywhere; font-size:12px; }
-    .log-item { border-bottom:1px solid var(--line); padding:8px 0; font-size:13px; }
-    .badge { padding:2px 8px; border-radius:999px; font-size:12px; background:var(--card2); border:1px solid var(--line); }
+    :root {
+      --bg: #0f1218;
+      --card: #191e28;
+      --border: #2c3545;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #fbbf24;
+      --diamond: #c084fc;
+      --green: #16a34a;
+      --red: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      padding-bottom: 78px;
+    }
+    .ticker {
+      background: #141821;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      font-size: 13px;
+      color: var(--gold);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .container { max-width: 640px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .between { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #111;
+      background: #8B4513;
+    }
+    input, select, button {
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 11px 12px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    input, select { background: #10141c; color: var(--text); width: 100%; }
+    button { cursor: pointer; font-weight: 700; border: 0; }
+    .btn-gold { background: var(--gold); color: #111; width: 100%; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-ghost { background: #262e3d; color: var(--text); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .game-box {
+      background: #12161f;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 10px;
+      text-align: center;
+      font-weight: 700;
+    }
+    .wallet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .wallet-box { background: #12161f; border-radius: 12px; padding: 12px; border: 1px solid var(--border); }
+    .coins { color: var(--gold); font-size: 20px; font-weight: 800; }
+    .diamonds { color: var(--diamond); font-size: 20px; font-weight: 800; }
+    .nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: #131720; border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(3, 1fr); padding: 8px; gap: 6px;
+    }
+    .nav button { background: transparent; color: var(--muted); padding: 10px 6px; }
+    .nav button.active { background: #232b3b; color: var(--gold); }
+    .hidden { display: none; }
+    .msg { margin-top: 8px; font-size: 13px; color: #fca5a5; }
+    .ok { color: #86efac; }
+    .req-item { border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-top: 8px; background: #12161f; }
   </style>
 </head>
 <body>
-<div class="app">
-  <div class="card" id="loginCard">
-    <h2 style="margin:0 0 6px">SLOTS Bonus Pile Up</h2>
-    <p style="margin:0 0 10px;color:var(--muted);font-size:13px">الرابط: <code id="pagesUrlView"></code></p>
-    <div class="row">
-      <input id="loginId" placeholder="ID الحساب (10001 / 222 / 100)" style="flex:1;min-width:180px" />
-      <input id="loginPass" type="password" placeholder="كلمة سر المدير (لـ 100)" style="width:180px" />
-      <button class="primary" onclick="AuthUI.login()">دخول</button>
-    </div>
-  </div>
+  <div class="ticker" id="ticker">🏆 مرحباً بك في المنصة — شريط الفائزين المباشر جاهز</div>
 
-  <div class="card hidden" id="mainApp">
-    <div class="row">
-      <div><strong id="userBadge"></strong> <span class="badge" id="roleBadge"></span></div>
-      <div class="tabs">
-        <button class="tab-btn active" data-tab="gameTab" onclick="AuthUI.switchTab('gameTab')">اللعبة</button>
-        <button class="tab-btn" data-tab="walletTab" onclick="AuthUI.switchTab('walletTab')">المحفظة</button>
-        <button class="tab-btn hidden" id="agentTabBtn" data-tab="agentTab" onclick="AuthUI.switchTab('agentTab')">الوكيل</button>
-        <button class="tab-btn hidden" id="adminTabBtn" data-tab="adminTab" onclick="AuthUI.switchTab('adminTab')">الأدمن</button>
-        <button class="bad" onclick="AuthUI.logout()">خروج</button>
+  <div class="container">
+    <section id="loginView" class="card">
+      <h2 style="margin:0 0 12px;">تسجيل الدخول</h2>
+      <div style="margin-bottom:10px;">
+        <label>الآيدي (ID)</label>
+        <input id="loginId" type="number" placeholder="مثال: 100 أو 222 أو 10001" />
       </div>
-    </div>
-
-    <div class="grid-2" style="margin-top:12px">
-      <div class="stat"><small>الكوينز</small><strong id="coinsView">0</strong></div>
-      <div class="stat"><small>الألماس (💎)</small><strong id="gemsView">0</strong></div>
-      <div class="stat"><small>صندوق Bonus Pile Up</small><strong id="pileView">0</strong></div>
-    </div>
-    <div class="stat" id="statusMsg" style="margin-top:10px;font-size:13px">جاهز.</div>
-
-    <div id="gameTab" style="margin-top:12px">
-      <div class="row">
-        <select id="betSelect"><option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option></select>
-        <button class="primary" onclick="GameModule.spin()">تدوير</button>
+      <div style="margin-bottom:12px;">
+        <label>كلمة السر</label>
+        <input id="loginPass" type="password" placeholder="أدخل كلمة السر" />
       </div>
-      <div class="reels"><div class="reel" id="r1">🍒</div><div class="reel" id="r2">💎</div><div class="reel" id="r3">7️⃣</div></div>
-    </div>
+      <button class="btn-gold" id="btnLogin">دخول</button>
+      <div class="msg" id="loginMsg"></div>
+    </section>
 
-    <div id="walletTab" class="hidden" style="margin-top:12px">
-      <div class="grid-2">
-        <div class="stat">
-          <h3 style="margin:0 0 8px">إيداع / طلب شحن</h3>
-          <div class="grid-2">
-            <select id="packSelect"><option value="10">$10</option><option value="25">$25</option><option value="50">$50</option><option value="100">$100</option><option value="250">$250</option><option value="500">$500</option></select>
-            <select id="depositMethod" onchange="WalletModule.render()"><option value="USDT-TRC20">USDT-TRC20</option><option value="شام كاش">شام كاش</option></select>
-          </div>
-          <div class="wallet-box" style="margin-top:8px"><code id="adminWalletAddr"></code><button onclick="WalletModule.copy()">نسخ</button></div>
-          <input id="txRefInput" placeholder="رقم الإشعار (يُمنع تكراره)" style="width:100%;margin-top:8px" />
-          <button class="primary" style="width:100%;margin-top:8px" onclick="TxModule.submitDeposit()">إرسال طلب الشحن</button>
+    <section id="tabGames" class="hidden">
+      <div class="card between">
+        <div>
+          <div id="hdrName" style="font-weight:800;">—</div>
+          <div style="font-size:12px;color:var(--muted);">ID: <span id="hdrId">—</span></div>
         </div>
+        <span class="badge" id="hdrBadge">مستخدم</span>
+      </div>
 
-        <div class="stat" id="withdrawBox">
-          <h3 style="margin:0 0 8px">سحب الأرباح (💎)</h3>
-          <select id="withdrawType" onchange="TxModule.toggleWithdraw()" style="width:100%"><option value="private">سحب إلى حسابي الخاص</option><option value="agent">سحب إلى حساب الوكيل</option></select>
-          <input id="withdrawAmount" type="number" min="1" placeholder="كمية الألماس" style="width:100%;margin-top:8px" />
-          <div id="privateWithdrawFields" style="margin-top:8px">
-            <select id="withdrawMethod" style="width:100%"><option value="USDT-TRC20">USDT-TRC20</option><option value="شام كاش">شام كاش</option></select>
-            <input id="withdrawWallet" placeholder="عنوان المحفظة أو شام كاش" style="width:100%;margin-top:8px" />
-            <input id="withdrawLink" placeholder="رابط التحقق (اختياري)" style="width:100%;margin-top:8px" />
-            <input id="withdrawProof" type="file" accept="image/*" style="width:100%;margin-top:8px" />
+      <div class="card">
+        <h3 style="margin:0 0 10px;">الألعاب</h3>
+        <div class="grid-2">
+          <div class="game-box" onclick="playDemo('سلوت')">🎰 سلوت</div>
+          <div class="game-box" onclick="playDemo('كليوباترا')">👑 كليوباترا</div>
+          <div class="game-box" onclick="playDemo('صيد السمك')">🐟 صيد السمك</div>
+          <div class="game-box" onclick="playDemo('السيارات')">🏎️ السيارات</div>
+        </div>
+        <div class="msg ok" id="gameMsg"></div>
+      </div>
+    </section>
+
+    <section id="tabMe" class="hidden">
+      <div class="card">
+        <div class="between">
+          <h3 style="margin:0;">محفظتي</h3>
+          <button class="btn-ghost" onclick="refreshProfile()">تحديث</button>
+        </div>
+        <div class="wallet-grid">
+          <div class="wallet-box">
+            <div style="font-size:12px;color:var(--muted);">كوينز</div>
+            <div class="coins" id="balCoins">0</div>
           </div>
-          <div id="agentWithdrawFields" class="hidden" style="margin-top:8px">
-            <input id="withdrawAgentId" placeholder="ID الوكيل (222)" style="width:100%" />
+          <div class="wallet-box">
+            <div style="font-size:12px;color:var(--muted);">ألماس</div>
+            <div class="diamonds" id="balDiamonds">0</div>
           </div>
-          <button class="ok" style="width:100%;margin-top:8px" onclick="TxModule.submitWithdraw()">تأكيد السحب</button>
         </div>
       </div>
-      <div class="stat" style="margin-top:10px"><h3 style="margin:0 0 6px">سجل التدقيق</h3><div id="auditLog"></div></div>
-    </div>
 
-    <div id="agentTab" class="hidden" style="margin-top:12px">
-      <div class="stat">
-        <h3 style="margin:0 0 8px">تحويل وكيل صافي (بدون بونص)</h3>
+      <div class="card">
+        <h3 style="margin:0 0 10px;">إرسال طلب شحن</h3>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <input id="depAmount" type="number" placeholder="المبلغ ل.س" />
+          <select id="depMethod">
+            <option value="SHAM_CASH">شام كاش</option>
+            <option value="USDT">USDT</option>
+          </select>
+        </div>
+        <input id="depRef" type="text" placeholder="رقم الإشعار / المرجع" style="margin-bottom:8px;" />
+        <input id="depProof" type="text" placeholder="رابط صورة الإشعار" style="margin-bottom:8px;" />
+        <button class="btn-gold" onclick="submitDeposit()">إرسال الطلب</button>
+        <div class="msg" id="depMsg"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px;">الإشعارات</h3>
+        <div id="notifList" style="font-size:13px;color:var(--muted);">لا توجد إشعارات بعد.</div>
+      </div>
+    </section>
+
+    <section id="tabAdmin" class="hidden">
+      <div class="card">
+        <h3 style="margin:0 0 8px;">طلبات الشحن المعلقة</h3>
+        <button class="btn-ghost" onclick="loadDeposits()">تحديث الطلبات</button>
+        <div id="depositsList"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px;">شحن حساب (منع الشحن الذاتي)</h3>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <input id="trTargetId" type="number" placeholder="آيدي المستلم (مثال: 10001)" />
+          <input id="trAmount" type="number" placeholder="المبلغ" />
+        </div>
+        <button class="btn-green" style="width:100%;" onclick="doTransfer()">تنفيذ الشحن</button>
+        <div class="msg" id="trMsg"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px;">تعيين / إلغاء وكيل شحن</h3>
         <div class="row">
-          <input id="targetPlayerId" placeholder="ID اللاعب" style="flex:1" />
-          <input id="transferAmount" type="number" min="1" placeholder="المبلغ" style="width:140px" />
-          <button class="primary" onclick="AgentModule.transfer()">إرسال</button>
+          <input id="agId" type="number" placeholder="آيدي الحساب" style="flex:1;" />
+          <button class="btn-green" onclick="setAgent(true)">تعيين وكيل</button>
+          <button class="btn-red" onclick="setAgent(false)">إلغاء</button>
         </div>
+        <div class="msg" id="agMsg"></div>
       </div>
-    </div>
-
-    <div id="adminTab" class="hidden" style="margin-top:12px">
-      <div class="grid-2">
-        <div class="stat"><h3 style="margin:0 0 8px">طلبات الشحن</h3><div id="pendingDeposits"></div></div>
-        <div class="stat"><h3 style="margin:0 0 8px">السحوبات والألماس المسحوب</h3><div id="adminWithdraws"></div></div>
-      </div>
-    </div>
+    </section>
   </div>
-</div>
 
-<script>
-const APP_KEY = "slots_modular_v1";
-const ADMIN_AUTH = { id: "100", pass: "88192100", pagesUrl: "https://jamal55shlabe-lang.github.io/wallet-admin-test/" };
+  <nav class="nav hidden" id="bottomNav">
+    <button class="active" id="navGames" onclick="switchTab('games')">الألعاب</button>
+    <button id="navMe" onclick="switchTab('me')">أنا</button>
+    <button id="navAdmin" class="hidden" onclick="switchTab('admin')">الأدمن</button>
+  </nav>
 
-function defaultDB() {
-  return {
-    currentUser: null, pileUp: 0, usedRefs: [], deposits: [], withdrawals: [], audit: [],
-    users: {
-      "100":   { id: "100",   role: "admin",  coins: 999999999, gems: 0 },
-      "222":   { id: "222",   role: "agent",  coins: 5000,      gems: 0 },
-      "10001": { id: "10001", role: "player", coins: 0,         gems: 0 }
-    }
-  };
-}
-let DB = (() => { try { const b = defaultDB(); const p = JSON.parse(localStorage.getItem(APP_KEY) || "{}"); return { ...b, ...p, users: { ...b.users, ...(p.users || {}) } }; } catch { return defaultDB(); } })();
-function saveDB() { try { localStorage.setItem(APP_KEY, JSON.stringify(DB)); } catch {} }
-function logAudit(text) { DB.audit.unshift({ time: new Date().toLocaleString("ar-SY"), text }); DB.audit = DB.audit.slice(0, 80); }
-function setStatus(t) { const el = document.getElementById("statusMsg"); if (el) el.textContent = t; }
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
-const AuthUI = {
-  login() {
-    const id = (document.getElementById("loginId").value || "").trim();
-    const pass = document.getElementById("loginPass").value || "";
-    if (!id) return alert("أدخل ID الحساب.");
-    if (id === ADMIN_AUTH.id && pass !== ADMIN_AUTH.pass) return alert("كلمة سر المدير غير صحيحة.");
-    if (id === ADMIN_AUTH.id) { DB.users["100"].role = "admin"; DB.users["100"].coins = 999999999; }
-    else if (!DB.users[id]) { DB.users[id] = { id, role: "player", coins: 0, gems: 0 }; logAudit(`حساب جديد ${id}`); }
-    DB.currentUser = id; saveDB(); renderShell();
-  },
-  logout() { DB.currentUser = null; saveDB(); document.getElementById("mainApp").classList.add("hidden"); document.getElementById("loginCard").classList.remove("hidden"); },
-  switchTab(tab) {
-    const u = DB.users[DB.currentUser]; if (!u) return;
-    if (tab === "agentTab" && u.role !== "agent") return setStatus("ممنوع.");
-    if (tab === "adminTab" && u.role !== "admin") return setStatus("ممنوع.");
-    ["gameTab","walletTab","agentTab","adminTab"].forEach(id => document.getElementById(id).classList.toggle("hidden", id !== tab));
-    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-  }
-};
+    const SUPABASE_URL = 'https://plqvphutcfpzoksgyc.supabase.co';
+    const SUPABASE_KEY = 'Sb_publishable_kC-prMFqy4wLSOEZPIPCgQ_O00N8uLH';
+    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-function renderShell() {
-  const u = DB.users[DB.currentUser]; if (!u) return;
-  document.getElementById("loginCard").classList.add("hidden");
-  document.getElementById("mainApp").classList.remove("hidden");
-  document.getElementById("userBadge").textContent = `الحساب: ${u.id}`;
-  document.getElementById("roleBadge").textContent = u.role;
-  document.getElementById("coinsView").textContent = u.role === "admin" ? "∞" : u.coins;
-  document.getElementById("gemsView").textContent = u.gems;
-  document.getElementById("pileView").textContent = DB.pileUp;
-  document.getElementById("agentTabBtn").classList.toggle("hidden", u.role !== "agent");
-  document.getElementById("adminTabBtn").classList.toggle("hidden", u.role !== "admin");
-  document.getElementById("withdrawBox").classList.toggle("hidden", u.role === "admin");
-  WalletModule.render(); AdminModule.render();
-  document.getElementById("auditLog").innerHTML = DB.audit.length ? DB.audit.map(a => `<div class="log-item"><span class="badge">${a.time}</span> ${a.text}</div>`).join("") : "لا توجد عمليات.";
-}
-window.addEventListener("DOMContentLoaded", () => { document.getElementById("pagesUrlView").textContent = ADMIN_AUTH.pagesUrl; WalletModule.render(); });
-</script>
-<script src="./wallets.js"></script>
-<script src="./transactions.js"></script>
-<script src="./agent.js"></script>
-<script src="./admin.js"></script>
-<script src="./game.js"></script>
-</body>
-</html>
+    let currentUser = null;
+
+    window.switchTab = (tab) => {
+      document.getElementById('tabGames').classList.toggle('hidden', tab !== 'games');
+      document.getElementById('tabMe').classList.toggle('hidden', tab !== 'me');
+      document.getElementById('tabAdmin').classList.toggle('hidden', tab !== 'admin');
+
+      document.getElementById('navGames').classList.toggle('active', tab === 'games');
+      document.getElementById('navMe').classList.toggle('active', tab === 'me');
+      document.getElementById('navAdmin').classList.toggle('
