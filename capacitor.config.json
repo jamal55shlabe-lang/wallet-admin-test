@@ -1,0 +1,8 @@
+{
+  "appId": "com.sham.walletgame",
+  "appName": "ShamWalletGame",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
