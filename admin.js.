@@ -1,0 +1,50 @@
+export async function loadPendingDeposits(supabase, containerEl, onReview) {
+  const { data, error } = await supabase
+    .from('deposit_requests')
+    .select('*')
+    .eq('status', 'pending')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    containerEl.innerHTML = `<div class="msg">${error.message}</div>`;
+    return;
+  }
+
+  if (!data || !data.length) {
+    containerEl.innerHTML = '<div style="color:#94a3b8;margin-top:8px;">لا توجد طلبات معلقة.</div>';
+    return;
+  }
+
+  containerEl.innerHTML = data.map((r) => `
+    <div class="req-item">
+      <div>المبلغ: <strong>${r.amount_syp}</strong> | الطريقة: ${r.method} | المرجع: ${r.reference_no}</div>
+      <div class="row" style="margin-top:8px;">
+        <button class="btn-green" data-action="approved" data-id="${r.id}">قبول</button>
+        <button class="btn-red" data-action="rejected" data-id="${r.id}">رفض</button>
+      </div>
+    </div>
+  `).join('');
+
+  containerEl.querySelectorAll('button[data-action]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      onReview(btn.dataset.id, btn.dataset.action);
+    });
+  });
+}
+
+export async function reviewDeposit(supabase, requestId, reviewerId, decision) {
+  return supabase.rpc('review_deposit_request', {
+    p_request_id: requestId,
+    p_reviewer_id: reviewerId,
+    p_decision: decision,
+    p_admin_note: decision === 'approved' ? 'تم الشحن' : 'تم الرفض'
+  });
+}
+
+export async function setAgentRole(supabase, adminId, targetDisplayId, makeAgent) {
+  return supabase.rpc('admin_set_agent_status', {
+    p_admin_id: adminId,
+    p_target_display_id: Number(targetDisplayId),
+    p_make_agent: Boolean(makeAgent)
+  });
+}
