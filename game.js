@@ -1,36 +1,34 @@
-const GameModule = (() => {
-  const SYMBOLS = ["🍒", "🍋", "🔔", "💎", "7️⃣"];
+export const GAMES_LIST = [
+  { id: 'slots', name: 'سلوت', icon: '🎰' },
+  { id: 'cleopatra', name: 'كليوباترا', icon: '👑' },
+  { id: 'fishing', name: 'صيد السمك', icon: '🐟' },
+  { id: 'cars', name: 'السيارات', icon: '🏎️' }
+];
 
-  function spin() {
-    const u = DB.users[DB.currentUser];
-    if (!u) return;
-    const bet = Number(document.getElementById("betSelect").value);
-    if (u.role !== "admin" && u.coins < bet) return setStatus("رصيد الكوينز غير كافٍ.");
-    if (u.role !== "admin") u.coins -= bet;
+export async function loadLiveWinners(supabase, tickerEl, limit = 5) {
+  const { data, error } = await supabase
+    .from('live_winners')
+    .select('*')
+    .order('id', { ascending: false })
+    .limit(limit);
 
-    const r = [0, 1, 2].map(() => SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)]);
-    document.getElementById("r1").textContent = r[0];
-    document.getElementById("r2").textContent = r[1];
-    document.getElementById("r3").textContent = r[2];
+  if (error || !data || !data.length) return;
 
-    const win = (r[0] === r[1] && r[1] === r[2]) || r.filter(x => x === "💎").length >= 2;
-    if (win) {
-      const gross = bet * 3;
-      const playerGems = Math.floor(gross * 0.30);
-      const pileShare = gross - playerGems;
-      DB.pileUp += pileShare;
-      if (u.role !== "admin") u.gems += playerGems;
-      logAudit(`ربح ${u.id}: +${playerGems} 💎 (30%) | صندوق +${pileShare} (70%)`);
-      setStatus(`مبروك! ربحت ${playerGems} ألماس (30%) و${pileShare} (70%) للصندوق.`);
-    } else {
-      const pileShare = Math.floor(bet * 0.70);
-      DB.pileUp += pileShare;
-      logAudit(`لعب ${u.id} رهان ${bet} | صندوق +${pileShare}`);
-      setStatus(`حظاً أوفر. تم دعم الصندوق بـ ${pileShare}.`);
-    }
-    saveDB();
-    renderShell();
+  tickerEl.textContent =
+    '🏆 ' +
+    data
+      .map((w) => `${w.player_name} ربح ${w.win_amount} في ${w.game_name}`)
+      .join(' • ');
+}
+
+export function previewGameSpin(gameName, betAmount) {
+  const bet = Number(betAmount) || 0;
+  if (bet <= 0) {
+    return { ok: false, message: 'أدخل قيمة رهان صحيحة.' };
   }
 
-  return { spin };
-})();
+  return {
+    ok: true,
+    message: `تم تحضير جولة ${gameName} برهان ${bet} — بانتظار ربط دالة الدوران 40/60 على السيرفر.`
+  };
+}
